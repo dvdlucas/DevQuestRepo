@@ -1,0 +1,38 @@
+@let s = store.state()!;@let done = store.done();
+<aside>
+  <article>
+    <h3><i symbol="Target"></i> Meta diária</h3>
+    <div class="meter">
+      <b>{{ s.today }} <em>/ 2 h</em></b
+      ><span>{{ s.today >= 2 ? 'Meta atingida' : s.rest ? 'Folga ativa' : 'Hoje' }}</span>
+    </div>
+    <progress [value]="s.today" max="2"></progress>
+    <p>
+      {{ s.today >= 2 ? 'Que tal praticar no laboratório?' : 'Cada módulo aprovado vale 1 h.' }}
+    </p>
+  </article>
+  <article>
+    <h3 class="fire"><i symbol="Flame"></i> Ofensiva</h3>
+    <h2>{{ s.streak }} {{ s.streak === 1 ? 'dia' : 'dias' }}</h2>
+    <p>
+      {{
+        s.rest
+          ? 'Hoje sua ofensiva está protegida.'
+          : s.today
+            ? 'Ofensiva garantida hoje!'
+            : 'Conclua um módulo para contar o dia.'
+      }}
+    </p>
+    <hr />
+    <p>Um dia sem estudar zera a sequência e custa até 50 XP após a primeira aprovação.</p>
+  </article>
+  <article>
+    <h3><i symbol="Layers"></i> Progresso geral</h3>
+    <div class="meter">
+      <b>{{ done }} <em>/ 18</em></b
+      ><span>{{ ((done * 100) / 18).toFixed(0) }}%</span>
+    </div>
+    <progress [value]="done" max="18"></progress>
+    <p>Após a trilha, uma revisão por dia vale +100 XP.</p>
+  </article>
+</aside>

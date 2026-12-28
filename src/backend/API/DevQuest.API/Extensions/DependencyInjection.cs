@@ -1,0 +1,34 @@
+using DevQuest.API.Model.Request;
+using DevQuest.Application;
+using DevQuest.Application.Interface;
+using DevQuest.Repository.Context;
+using DevQuest.Repository.Interface;
+using DevQuest.Repository.Repository;
+using DevQuest.Service.Interfaces;
+using DevQuest.Services;
+using DevQuest.Services.Validator.Journey;
+using DevQuest.Services.Validator.Practice;
+using FluentValidation;
+using Microsoft.EntityFrameworkCore;
+namespace DevQuest.API.Extensions;
+public static class DependencyInjection
+{
+    public static void AddDevQuest(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connection = configuration["DEVQUEST_SQL"] ?? @"Server=(localdb)\MSSQLLocalDB;Database=DevQuestStudy;Integrated Security=true;TrustServerCertificate=True";
+        services.AddDbContext<StudyDb>(options => options.UseSqlServer(connection));
+        services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IJourneyRepository, JourneyRepository>();
+        services.AddScoped<ICourseRepository, CourseRepository>();
+        services.AddScoped<IDraftRepository, DraftRepository>();
+        services.AddScoped<IJourneyService, JourneyService>();
+        services.AddScoped<IPracticeService, PracticeService>();
+        services.AddScoped<IJourneyApp, JourneyApp>();
+        services.AddScoped<IPracticeApp, PracticeApp>();
+        services.AddScoped<IValidator<SubmitLessonRequest>, SubmitLessonValidator>();
+        services.AddScoped<IValidator<RedeemRewardRequest>, RedeemRewardValidator>();
+        services.AddScoped<IValidator<AnalyzeCodeRequest>, AnalyzeCodeValidator>();
+        services.AddScoped<IValidator<SaveDraftRequest>, SaveDraftValidator>();
+    }
+}

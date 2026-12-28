@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../Core/DevQuest.Entities/DevQuest.Entities.csproj" />
+  <ProjectReference Include="../../../API/DevQuest.API.Model/DevQuest.API.Model.csproj" /></ItemGroup>
+</Project>

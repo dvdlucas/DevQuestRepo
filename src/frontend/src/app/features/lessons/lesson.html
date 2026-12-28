@@ -1,0 +1,37 @@
+@let l = store.lessons()[selected];
+@if (l && selected <= store.done()) {
+  <section class="study">
+    <button routerLink="/trilha"><i symbol="ChevronLeft"></i> Minha trilha</button>
+    <h1>{{ l.title }}</h1>
+    <article>
+      <small>01　 ESTUDO GUIADO · 20 MIN</small>
+      <p>{{ l.guide }}</p>
+      <a [href]="'https://www.youtube.com/watch?v=' + l.video" target="_blank" rel="noopener"
+        ><i symbol="Play"></i> Vídeo em PT-BR</a
+      >　<a [href]="l.doc" target="_blank" rel="noopener"><i symbol="BookOpen"></i> Documentação</a>
+      <hr />
+      <small>02　 PRÁTICA · 30 MIN</small>
+      <p>{{ l.task }}</p>
+      @if (drafts.ready()) {
+        @if (selected === 0) {
+          @defer (on immediate) {
+            <app-practice />
+          } @placeholder {
+            <p>Carregando editor…</p>
+          }
+        }
+        <app-interview [lesson]="selected" />
+      } @else {
+        <p>Carregando rascunhos…</p>
+      }
+    </article>
+    @if (selected === store.current() && !store.wait()) {
+      <app-assessment [lesson]="l" [id]="selected" />
+    } @else {
+      <article>Material de revisão • módulo já concluído.</article>
+    }
+  </section>
+} @else {
+  <p>Módulo indisponível.</p>
+  <button routerLink="/trilha">Voltar à trilha</button>
+}

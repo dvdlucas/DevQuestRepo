@@ -1,0 +1,36 @@
+@let s = store.state()!;
+<h1>Recompensas</h1>
+<p>
+  Você tem {{ s.balance }} XP. Cada resgate registra um compromisso pessoal, sem compras
+  automáticas.
+</p>
+<div class="grid">
+  @for (g of s.shop; track g.name; let i = $index) {
+    <article>
+      <i class="badge" [symbol]="gifts[i]"></i>
+      <h2>{{ g.name }}</h2>
+      <b class="gold">{{ g.price }} XP</b><progress [value]="s.balance" [max]="g.price"></progress>
+      @if (i === 0) {
+        <p>Protege hoje sem aumentar a ofensiva. Resgate antes de estudar.</p>
+      }
+      @if (confirm === i) {
+        <button class="cta" [disabled]="store.busy()" (click)="buy(i)">Confirmar</button>
+        <button (click)="confirm = -1">Cancelar</button>
+      } @else {
+        <button
+          class="cta"
+          [disabled]="store.busy() || g.price > s.balance || (i === 0 && (s.today || s.rest))"
+          (click)="confirm = i"
+        >
+          {{
+            g.price > s.balance
+              ? 'Faltam ' + (g.price - s.balance) + ' XP'
+              : i === 0 && (s.today || s.rest)
+                ? 'Indisponível hoje'
+                : 'Resgatar'
+          }}
+        </button>
+      }
+    </article>
+  }
+</div>

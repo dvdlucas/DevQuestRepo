@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Interface/DevQuest.Service.Interfaces/DevQuest.Service.Interfaces.csproj" />
+    <ProjectReference Include="../../Core/Interface/DevQuest.Repository.Interface/DevQuest.Repository.Interface.csproj" />
+    <ProjectReference Include="../../API/DevQuest.API.Model/DevQuest.API.Model.csproj" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
+    <PackageReference Include="FluentValidation" Version="12.0.0" />
+  </ItemGroup>
+</Project>

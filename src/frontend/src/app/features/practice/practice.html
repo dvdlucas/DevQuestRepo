@@ -1,0 +1,86 @@
+<div class="brief">
+  <h3>Um desconto novo, o mesmo checkout</h3>
+  <p>
+    Hoje, o cliente VIP recebe 10%. Adicione uma regra de Black Friday de 20%. Em uma compra de R$
+    100, o recibo deve mostrar R$ 90 ou R$ 80, conforme a regra escolhida.
+  </p>
+  <details>
+    <summary>Como começar · 5 critérios</summary>
+    <ol>
+      <li>Crie <code>IDesconto</code> com <code>decimal Aplicar(decimal valor)</code>.</li>
+      <li>Implemente uma classe por desconto. Retorne o cálculo diretamente em cada método.</li>
+      <li>
+        Crie <code>IRecibo</code> com <code>void Enviar(decimal total)</code>. Mova o Console para
+        uma classe que implemente essa interface.
+      </li>
+      <li>
+        Use a assinatura abaixo. Dentro do método, declare uma variável com o resultado de Aplicar,
+        chame Enviar com essa variável e retorne-a, nessa ordem.
+      </li>
+      <li>
+        Deixe a escolha da regra fora de Checkout. Evite condicionais, percentuais e criação de
+        objetos nessa classe.
+      </li>
+    </ol>
+    <pre>
+public decimal Finalizar(
+    decimal valor,
+    IDesconto desconto,
+    IRecibo recibo)</pre>
+    Para esta correção, use esses nomes de métodos e interfaces. Os nomes das implementações e
+    variáveis ficam a seu critério.
+  </details>
+</div>
+<div class="frame">
+  <div class="bar">
+    <strong>C#</strong> Checkout.cs
+    <button [disabled]="!drafts.starter" (click)="restoring.set(true)">Restaurar inicial</button>
+  </div>
+  @if (restoring()) {
+    <div class="confirm">
+      Substituir seu rascunho pelo código inicial?<button (click)="reset()">Restaurar</button
+      ><button (click)="restoring.set(false)">Cancelar</button>
+    </div>
+  }
+  <div #editor></div>
+  <div class="foot">{{ saved() }} <span>Esc e Tab para sair do editor</span></div>
+</div>
+<div class="actions">
+  <button class="cta" [disabled]="!!busy()" (click)="evaluate('review')">
+    {{ busy() === 'review' ? 'Analisando…' : 'Analisar estrutura' }}
+  </button>
+  <button class="secondary" [disabled]="!!busy()" (click)="evaluate('compile')">
+    {{ busy() === 'compile' ? 'Compilando…' : 'Compilar C#' }}
+  </button>
+</div>
+<p class="note">
+  C# 12 · Biblioteca em memória, sem execução. A análise confere a estrutura pedida. Confira os
+  percentuais manualmente. Esta prática não altera o XP.
+</p>
+<div aria-live="polite">
+  @if (error()) {
+    <p class="warning">{{ error() }}</p>
+  }
+  @if (report(); as r) {
+    <div class="report">
+      @if (r.errors.length) {
+        <h3>Revise o código</h3>
+        @for (e of r.errors; track $index) {
+          <button class="issue" (click)="jump(e.line)">Linha {{ e.line }} · {{ e.message }}</button>
+        }
+      } @else if (r.checks.length) {
+        <h3>{{ count() }} de {{ r.checks.length }} critérios atendidos</h3>
+        @for (c of r.checks; track c.title) {
+          <div class="criterion" [class.ok]="c.passed">
+            <b>{{ c.passed ? '✓' : '○' }} {{ c.title }}</b>
+            @if (!c.passed) {
+              <div>{{ c.hint }}</div>
+            }
+          </div>
+        }
+      } @else {
+        <b class="ok">✓ Compilação concluída sem erros.</b>
+      }
+    </div>
+  }
+</div>

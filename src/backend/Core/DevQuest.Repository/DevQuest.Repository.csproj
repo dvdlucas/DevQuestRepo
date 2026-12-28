@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../Core/Interface/DevQuest.Repository.Interface/DevQuest.Repository.Interface.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.14" />
+    <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.4" />
+    <EmbeddedResource Include="Seeds/curso.json" />
+    <EmbeddedResource Include="Seeds/Checkout.txt" />
+  </ItemGroup>
+</Project>

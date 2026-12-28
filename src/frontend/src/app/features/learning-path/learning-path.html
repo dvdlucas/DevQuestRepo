@@ -1,0 +1,35 @@
+@let s = store.state()!;@let current = store.current();@let done = store.done();
+@let wait = store.wait();
+<div class="heading">
+  <h2>Trilha de estudos</h2>
+  <span>9 dias · 18 módulos</span>
+</div>
+@for (t of s.topics; track t.name; let d = $index) {
+  <article class="topic" [class.open]="expanded === d">
+    <button
+      class="row"
+      [attr.aria-expanded]="expanded === d"
+      (click)="expanded = expanded === d ? -1 : d"
+    >
+      <i class="badge" [symbol]="badges[d]"></i>
+      <div>
+        <small>DIA 0{{ d + 1 }} {{ d === 1 || d === 2 ? ' · JÁ ESTUDADO' : '' }}</small
+        ><b>{{ t.name }}</b>
+      </div>
+      <span>{{ done >= d * 2 + 2 ? 2 : done > d * 2 ? 1 : 0 }}/2</span><i symbol="ChevronRight"></i>
+    </button>
+    @if (expanded === d) {
+      @for (l of t.lessons; track l.title; let k = $index) {
+        @let j = d * 2 + k;
+        <button class="row sub" [disabled]="j > done" [routerLink]="j > done ? null : ['/aula', j]">
+          <i [symbol]="j === current && !wait ? 'Play' : j < done ? 'Check' : 'LockKeyhole'"></i
+          >{{ l.title }}<span>1 h</span>
+        </button>
+      }
+      <details>
+        <summary>Laboratório opcional · 1 h</summary>
+        <p>{{ t.lab }}</p>
+      </details>
+    }
+  </article>
+}

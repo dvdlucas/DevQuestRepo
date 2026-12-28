@@ -1,0 +1,25 @@
+@let l = lesson();
+<article>
+  <small>03　 VALIDAÇÃO · 10 MIN</small>
+  <h3>{{ l.question }}</h3>
+  @for (o of l.options; track o) {
+    <button class="option" [class.chosen]="choice.value === o" (click)="choice.setValue(o)">
+      {{ o }}
+    </button>
+  }
+  <label>{{ l.prompt }}<input [formControl]="answer" placeholder="Sua resposta" /></label>
+  @if (feedback().length) {
+    <p role="status">
+      {{ feedback()[0] ? 'Alternativa correta.' : 'Revise a alternativa.' }}
+      {{ feedback()[1] ? 'Resposta escrita correta.' : 'Dica • ' + l.hint }}
+    </p>
+  }
+  <button
+    class="cta"
+    [disabled]="!choice.value || !answer.value.trim() || store.busy()"
+    (click)="submit()"
+  >
+    Verificar respostas
+  </button>
+  <p>Você precisa acertar as duas questões. Tentativas ilimitadas.</p>
+</article>

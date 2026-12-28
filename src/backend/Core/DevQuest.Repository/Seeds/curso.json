@@ -1,0 +1,386 @@
+[
+  {
+    "Name": "SOLID, DIP, DI e IoC",
+    "Lab": "Troque o envio de e-mail por SMS sem alterar o fechamento de pedidos. Grave uma explicação de dois minutos.",
+    "Lessons": [
+      {
+        "Title": "SOLID na prática",
+        "Guide": "Separe cálculo, gravação e notificação por motivo de mudança. Relacione SRP, OCP, LSP, ISP e DIP a um exemplo de checkout.",
+        "Task": "Refatore uma classe que calcula descontos e envia recibos. Adicione um desconto sem alterar o cálculo existente.",
+        "Question": "Qual mudança favorece OCP?",
+        "Options": [
+          "Adicionar uma estratégia de desconto",
+          "Ampliar um switch central",
+          "Acoplar o cálculo ao SMTP"
+        ],
+        "Prompt": "Qual sigla representa responsabilidade única?",
+        "Answers": [
+          "SRP"
+        ],
+        "Hint": "Pense em uma única razão para mudar.",
+        "Video": "va9wX68lAfA",
+        "Doc": "https://learn.microsoft.com/pt-br/dotnet/core/extensions/dependency-injection"
+      },
+      {
+        "Title": "Inversão e injeção de dependência",
+        "Guide": "IoC transfere o controle da criação. DI fornece colaboradores. DIP orienta a direção das dependências para abstrações.",
+        "Task": "Injete IPagamento no construtor de Checkout e monte um teste com uma implementação falsa.",
+        "Question": "Onde registrar o adaptador concreto?",
+        "Options": [
+          "Na inicialização da aplicação",
+          "Na entidade Pedido",
+          "Em cada método de negócio"
+        ],
+        "Prompt": "Complete para ter uma instância por escopo em C# • services.___<IPagamento, Pix>()",
+        "Answers": [
+          "AddScoped"
+        ],
+        "Hint": "Compare transient, scoped e singleton.",
+        "Video": "va9wX68lAfA",
+        "Doc": "https://learn.microsoft.com/pt-br/dotnet/architecture/modern-web-apps-azure/architectural-principles"
+      }
+    ]
+  },
+  {
+    "Name": "DDD e Clean Architecture",
+    "Lab": "Modele cancelamento com estorno e explique quais operações precisam da mesma transação.",
+    "Lessons": [
+      {
+        "Title": "Modelagem de domínio",
+        "Guide": "Identidade distingue entidades. Objetos de valor são comparados pelo conteúdo. Uma raiz de agregado protege regras de consistência.",
+        "Task": "Modele Dinheiro e Pedido. Impeça a inclusão de itens após o pagamento e descreva esse limite em linguagem de negócio.",
+        "Question": "O que deve garantir que o pedido pago permaneça fechado?",
+        "Options": [
+          "A raiz do agregado",
+          "O botão desabilitado",
+          "O controlador HTTP"
+        ],
+        "Prompt": "Como se chama um objeto sem identidade, definido por seus atributos?",
+        "Answers": [
+          "objeto de valor",
+          "value object"
+        ],
+        "Hint": "Considere duas quantias de mesma moeda e valor.",
+        "Video": "IGo0t9ZczaM",
+        "Doc": "https://learn.microsoft.com/pt-br/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/ddd-oriented-microservice"
+      },
+      {
+        "Title": "Limites da arquitetura",
+        "Guide": "Separe regras, orquestração e detalhes de banco. Desenhe a direção das referências de compilação.",
+        "Task": "Implemente CriarPedido com uma porta de persistência. Substitua SQL por memória em um teste.",
+        "Question": "Quem implementa a porta para SQL?",
+        "Options": [
+          "Infraestrutura",
+          "Entidade",
+          "DTO de entrada"
+        ],
+        "Prompt": "Qual camada coordena os casos de uso?",
+        "Answers": [
+          "aplicação",
+          "aplicacao",
+          "application"
+        ],
+        "Hint": "Essa camada chama o domínio e as portas.",
+        "Video": "IGo0t9ZczaM",
+        "Doc": "https://learn.microsoft.com/pt-br/dotnet/architecture/modern-web-apps-azure/common-web-application-architectures"
+      }
+    ]
+  },
+  {
+    "Name": "Retry, Circuit Breaker e Polly",
+    "Lab": "Simule timeout após uma cobrança confirmada. Mostre como recuperar o resultado sem cobrar novamente.",
+    "Lessons": [
+      {
+        "Title": "Retry com Polly",
+        "Guide": "Classifique falhas transitórias. Combine limite de tentativas, espera crescente e variação aleatória com um orçamento total de tempo.",
+        "Task": "Simule 503, 503 e 200. Registre as esperas e compare com um 400 de validação.",
+        "Question": "Quando faz sentido tentar novamente?",
+        "Options": [
+          "Leitura com falha transitória",
+          "Senha inválida",
+          "JSON malformado"
+        ],
+        "Prompt": "Qual termo em inglês descreve a aleatoriedade na espera?",
+        "Answers": [
+          "jitter"
+        ],
+        "Hint": "Evite clientes repetindo em sincronia.",
+        "Video": "Bz6-ZEr3aCg",
+        "Doc": "https://learn.microsoft.com/pt-br/dotnet/core/resilience/http-resilience"
+      },
+      {
+        "Title": "Circuit Breaker e idempotência",
+        "Guide": "Um circuito aberto interrompe chamadas. Uma chave persistida junto ao resultado evita repetir efeitos de uma requisição.",
+        "Task": "Desenhe os três estados do circuito. Proponha uma restrição única para duas cobranças simultâneas com a mesma chave.",
+        "Question": "Qual estado permite sondagens de recuperação?",
+        "Options": [
+          "Semiaberto",
+          "Fechado sem restrições",
+          "Aberto"
+        ],
+        "Prompt": "Qual propriedade mantém o efeito de uma operação mesmo ao repeti-la?",
+        "Answers": [
+          "idempotência",
+          "idempotencia",
+          "idempotency"
+        ],
+        "Hint": "Diferencie quantidade de chamadas de quantidade de efeitos.",
+        "Video": "Bz6-ZEr3aCg",
+        "Doc": "https://learn.microsoft.com/pt-br/azure/architecture/patterns/circuit-breaker"
+      }
+    ]
+  },
+  {
+    "Name": "System Design, cache e escala",
+    "Lab": "Desenhe uma arquitetura para uma promoção com 10 vezes mais acessos e justifique o primeiro gargalo a medir.",
+    "Lessons": [
+      {
+        "Title": "Escalabilidade horizontal",
+        "Guide": "Estime requisições por segundo, picos e latência. Compare aumentar a máquina com adicionar réplicas.",
+        "Task": "Distribua 12 mil leituras por segundo entre instâncias de 2 mil cada. Reserve capacidade para perder uma instância.",
+        "Question": "O que facilita distribuir requisições?",
+        "Options": [
+          "API sem estado local de sessão",
+          "Sessão apenas na RAM de um nó",
+          "Arquivo exclusivo local"
+        ],
+        "Prompt": "Quantas instâncias são necessárias no exercício, contando a reserva?",
+        "Answers": [
+          "7",
+          "sete"
+        ],
+        "Hint": "Divida a demanda pela capacidade e some a reserva.",
+        "Video": "rnKQpUeu5Y8",
+        "Doc": "https://learn.microsoft.com/pt-br/azure/architecture/best-practices/auto-scaling"
+      },
+      {
+        "Title": "Cache-aside",
+        "Guide": "Na ausência de chave, leia a fonte e preencha o cache. Discuta expiração, invalidação e leituras antigas.",
+        "Task": "Desenhe leitura e atualização de preços. Explique o que acontece se o cache expirar durante um pico.",
+        "Question": "Após confirmar novo preço na base, qual ação reduz dados antigos?",
+        "Options": [
+          "Invalidar a chave",
+          "Remover a expiração",
+          "Manter a cópia anterior"
+        ],
+        "Prompt": "Qual sigla indica o tempo de vida de uma chave?",
+        "Answers": [
+          "TTL"
+        ],
+        "Hint": "Time to live.",
+        "Video": "rnKQpUeu5Y8",
+        "Doc": "https://learn.microsoft.com/pt-br/azure/architecture/patterns/cache-aside"
+      }
+    ]
+  },
+  {
+    "Name": "AWS e mensageria",
+    "Lab": "Desenhe o fluxo de PedidoPago para estoque e e-mail. Compare reprocessamento por fila e por log.",
+    "Lessons": [
+      {
+        "Title": "Lambda, SQS e SNS",
+        "Guide": "SNS distribui eventos a assinantes. SQS amortece picos. Lambda processa lotes e pode receber duplicatas.",
+        "Task": "Desenhe um tópico com duas filas e uma função por fila. Simule uma mensagem inválida e defina o limite de tentativas.",
+        "Question": "Como separar falhas dos dois consumidores?",
+        "Options": [
+          "Uma fila para cada assinante",
+          "Dois leitores concorrentes na mesma fila",
+          "Excluir todo o lote ao falhar"
+        ],
+        "Prompt": "Qual sigla designa a fila de mensagens que esgotaram tentativas?",
+        "Answers": [
+          "DLQ"
+        ],
+        "Hint": "Dead-letter queue.",
+        "Video": "1Dpdm5JjddE",
+        "Doc": "https://docs.aws.amazon.com/pt_br/lambda/latest/dg/with-sqs.html"
+      },
+      {
+        "Title": "Kafka e consumidores",
+        "Guide": "Estude tópicos, partições, chaves e grupos. A ordem é local à partição. O consumidor acompanha sua posição.",
+        "Task": "Distribua eventos pela chave PedidoId. Mostre como dois grupos podem ler os mesmos eventos independentemente.",
+        "Question": "Com três partições e quatro consumidores do mesmo grupo clássico, quantos ficam ociosos em regime estável?",
+        "Options": [
+          "Um",
+          "Zero",
+          "Três"
+        ],
+        "Prompt": "Como se chama a posição numérica de um registro na partição?",
+        "Answers": [
+          "offset"
+        ],
+        "Hint": "Essa posição ajuda a retomar o consumo.",
+        "Video": "xK5iXfBPHFY",
+        "Doc": "https://kafka.apache.org/documentation/"
+      }
+    ]
+  },
+  {
+    "Name": "SQL, EF Core e Dapper",
+    "Lab": "Implemente o mesmo relatório com EF Core e Dapper. Compare o SQL, o plano de execução e as leituras lógicas.",
+    "Lessons": [
+      {
+        "Title": "SQL para relatórios",
+        "Guide": "Diferencie filtro de linhas e filtro de grupos. Examine índices nas colunas usadas em junções e filtros.",
+        "Task": "Liste clientes com mais de três pedidos pagos. Crie dados de fronteira com três e quatro pedidos.",
+        "Question": "Qual cláusula filtra linhas antes de agrupar?",
+        "Options": [
+          "WHERE",
+          "ORDER BY",
+          "HAVING"
+        ],
+        "Prompt": "Complete • SELECT ClienteId FROM Pedidos GROUP BY ClienteId ___ COUNT(*) > 3",
+        "Answers": [
+          "HAVING"
+        ],
+        "Hint": "O filtro usa o resultado de uma agregação.",
+        "Video": "aOuEuW5hlFQ",
+        "Doc": "https://learn.microsoft.com/pt-br/sql/t-sql/queries/select-group-by-transact-sql"
+      },
+      {
+        "Title": "EF Core e Dapper",
+        "Guide": "Compare rastreamento de entidades com mapeamento direto de linhas. Projete só as colunas necessárias e use parâmetros.",
+        "Task": "Consulte por ClienteId com LINQ e QueryAsync do Dapper. Conte as consultas para identificar N+1.",
+        "Question": "Como passar um valor ao Dapper?",
+        "Options": [
+          "Parâmetro nomeado com objeto",
+          "Concatenar a entrada",
+          "Interpolar no comando SQL bruto"
+        ],
+        "Prompt": "Complete a consulta de entidades somente para leitura sem rastreamento • db.Pedidos.___().ToListAsync()",
+        "Answers": [
+          "AsNoTracking"
+        ],
+        "Hint": "Desative o tracking na consulta.",
+        "Video": "aOuEuW5hlFQ",
+        "Doc": "https://learn.microsoft.com/pt-br/ef/core/querying/tracking"
+      }
+    ]
+  },
+  {
+    "Name": "Angular e TypeScript",
+    "Lab": "Monte uma lista de pedidos com filtro, estado vazio e tratamento de erro. Explique como evitar estados impossíveis.",
+    "Lessons": [
+      {
+        "Title": "Tipos e narrowing",
+        "Guide": "Modele carregamento, erro e sucesso com união discriminada. Refine o tipo antes de ler propriedades exclusivas.",
+        "Task": "Crie uma união pelo campo status. Faça o compilador acusar o acesso a dados antes da verificação.",
+        "Question": "Que tipo exige refinamento antes de usar um valor desconhecido?",
+        "Options": [
+          "unknown",
+          "any",
+          "string"
+        ],
+        "Prompt": "Complete o operador de JavaScript • if (___ valor === 'string')",
+        "Answers": [
+          "typeof"
+        ],
+        "Hint": "Consulte o tipo em tempo de execução.",
+        "Video": "OmkmeBOAg44",
+        "Doc": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+      },
+      {
+        "Title": "Signals no Angular",
+        "Guide": "Separe estado mutável de valores derivados. Leia sinais como funções e atualize o valor de origem.",
+        "Task": "Crie um signal de pedidos e derive o total com computed. Adicione um item sem mutar o array original.",
+        "Question": "Qual API representa uma derivação reativa somente leitura?",
+        "Options": [
+          "computed",
+          "setTimeout",
+          "addEventListener"
+        ],
+        "Prompt": "Complete • const qtd = signal(0) e depois qtd.___(n => n + 1)",
+        "Answers": [
+          "update"
+        ],
+        "Hint": "Use o valor anterior como entrada.",
+        "Video": "OmkmeBOAg44",
+        "Doc": "https://angular.dev/guide/signals"
+      }
+    ]
+  },
+  {
+    "Name": "Testes e segurança",
+    "Lab": "Escreva testes de integração para acesso anônimo, dono do pedido e outro cliente autenticado.",
+    "Lessons": [
+      {
+        "Title": "Testes com xUnit",
+        "Guide": "Separe preparação, ação e verificação. Use dublês para controlar falhas externas e teste o comportamento observável.",
+        "Task": "Teste os limites de desconto em 99, 100 e 101 reais com dados parametrizados.",
+        "Question": "Qual atributo xUnit representa um teste parametrizado?",
+        "Options": [
+          "Theory",
+          "Fact",
+          "TestClass"
+        ],
+        "Prompt": "Complete em C# • Assert.___(90m, total) para comparar igualdade",
+        "Answers": [
+          "Equal"
+        ],
+        "Hint": "O primeiro argumento é o valor esperado.",
+        "Video": "xE0qtaUBxYM",
+        "Doc": "https://learn.microsoft.com/pt-br/dotnet/core/testing/unit-testing-csharp-with-xunit"
+      },
+      {
+        "Title": "Autorização em APIs",
+        "Guide": "Autenticação identifica o cliente. Autorização avalia permissões e propriedade do recurso no servidor.",
+        "Task": "Modele uma política para leitura do pedido pelo dono. Explique por que esconder o botão é insuficiente.",
+        "Question": "Onde verificar a permissão de acesso ao pedido?",
+        "Options": [
+          "Na API para o recurso solicitado",
+          "Apenas no Angular",
+          "No CSS"
+        ],
+        "Prompt": "Qual status HTTP padrão indica acesso proibido para usuário autenticado sem permissão, sem ocultar o recurso?",
+        "Answers": [
+          "403"
+        ],
+        "Hint": "Diferencie Forbidden de Unauthorized.",
+        "Video": "EmonymV_Jx0",
+        "Doc": "https://learn.microsoft.com/pt-br/aspnet/core/security/authorization/policies"
+      }
+    ]
+  },
+  {
+    "Name": "C# e fundamentos do .NET",
+    "Lab": "Construa uma consulta assíncrona de pedidos com cancelamento e explique ao entrevistador o ciclo da requisição.",
+    "Lessons": [
+      {
+        "Title": "Tipos, referências e nulidade",
+        "Guide": "Compare cópia de valores com cópia de referências. Observe como nullable ajuda a antecipar erros.",
+        "Task": "Atribua uma classe e uma struct simples a outras variáveis. Mude um campo e compare o efeito nos originais.",
+        "Question": "O que se copia ao atribuir uma variável de classe a outra?",
+        "Options": [
+          "A referência",
+          "Uma cópia profunda",
+          "Todos os campos por valor"
+        ],
+        "Prompt": "Qual operador fornece o valor alternativo em nome ___ \"Anônimo\"?",
+        "Answers": [
+          "??"
+        ],
+        "Hint": "Operador de coalescência nula.",
+        "Video": "PKMm-cHe56g",
+        "Doc": "https://learn.microsoft.com/pt-br/dotnet/csharp/fundamentals/types/"
+      },
+      {
+        "Title": "Async e cancelamento",
+        "Guide": "Task representa trabalho assíncrono. Aguarde I/O sem bloquear a thread e propague o token até o acesso aos dados.",
+        "Task": "Escreva um método Task<int> que aguarda CountAsync(token). Explique como tratar cancelamento.",
+        "Question": "Como aguardar tarefas independentes em conjunto de forma assíncrona?",
+        "Options": [
+          "await Task.WhenAll",
+          "Thread.Sleep",
+          "Task.WaitAll"
+        ],
+        "Prompt": "Qual tipo .NET transmite um pedido de cancelamento cooperativo ao método?",
+        "Answers": [
+          "CancellationToken"
+        ],
+        "Hint": "O chamador pode criar uma fonte e repassar seu Token.",
+        "Video": "PKMm-cHe56g",
+        "Doc": "https://learn.microsoft.com/pt-br/dotnet/csharp/asynchronous-programming/"
+      }
+    ]
+  }
+]

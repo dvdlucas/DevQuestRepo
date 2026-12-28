@@ -1,0 +1,32 @@
+name: DevQuest
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - run: sqllocaldb start MSSQLLocalDB
+      - run: dotnet restore src/backend/DevQuest.sln
+      - run: dotnet build src/backend/DevQuest.sln -c Release --no-restore
+      - run: dotnet test src/backend/DevQuest.sln -c Release --no-build
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run build

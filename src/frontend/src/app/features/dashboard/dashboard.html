@@ -1,0 +1,31 @@
+@let current = store.current();@let done = store.done();@let wait = store.wait();
+<div class="layout">
+  <section>
+    <article class="hero">
+      <small
+        ><i symbol="Flag"></i
+        >{{
+          done === 18
+            ? 'REVISÃO DIÁRIA'
+            : 'DIA 0' + ((current - (current % 2)) / 2 + 1) + '   /   09'
+        }}　 •　 MÓDULO {{ (current % 2) + 1 }}</small
+      >
+      <h1>{{ wait ? 'Revisão em dia!' : store.lessons()[current].title }}</h1>
+      <p><i symbol="Clock3"></i> 60 min　 <i symbol="Zap"></i> +100 XP</p>
+      <button class="cta" [disabled]="wait" [routerLink]="['/aula', current]">
+        {{
+          wait
+            ? 'Volte amanhã'
+            : done === 18
+              ? 'Revisar'
+              : done
+                ? 'Continuar estudos'
+                : 'Começar módulo'
+        }}
+        <i symbol="ArrowRight"></i>
+      </button>
+    </article>
+    <app-learning-path />
+  </section>
+  <app-profile />
+</div>

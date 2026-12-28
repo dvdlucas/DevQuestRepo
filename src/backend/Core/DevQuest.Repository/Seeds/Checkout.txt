@@ -1,0 +1,15 @@
+using System;
+
+public class Checkout
+{
+    public decimal Finalizar(decimal valor, bool vip)
+    {
+        decimal total = vip ? valor * 0.90m : valor;
+
+        Console.WriteLine($"Recibo: {total:C}");
+        return total;
+    }
+}
+
+// TODO: extraia o desconto e o envio do recibo.
+// Depois, acrescente a promoção de Black Friday.

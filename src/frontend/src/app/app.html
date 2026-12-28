@@ -1,0 +1,28 @@
+<header>
+  <nav>
+    <strong><i symbol="Terminal"></i>Dev<span>Quest</span></strong>
+    <div class="tabs">
+      @for (p of pages; track p; let i = $index) {
+        <button [routerLink]="paths[i]" routerLinkActive="active" (click)="store.message.set('')">
+          <i [symbol]="symbols[i]"></i>{{ p }}
+        </button>
+      }
+    </div>
+    @if (store.state(); as s) {
+      <div class="stats">
+        <b class="fire" title="Ofensiva em dias"><i symbol="Flame"></i>{{ s.streak }}</b
+        ><b class="gold"><i symbol="Zap"></i>{{ s.balance }} XP</b>
+      </div>
+    }
+  </nav>
+</header>
+<main>
+  @if (store.message()) {
+    <p class="notice" role="status">
+      {{ store.message() }} <button (click)="store.load()">Atualizar</button>
+    </p>
+  }
+  @if (store.state()) {
+    <router-outlet />
+  }
+</main>

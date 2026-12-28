@@ -1,0 +1,23 @@
+export interface Lesson {
+  title: string;
+  guide: string;
+  task: string;
+  question: string;
+  options: string[];
+  prompt: string;
+  hint: string;
+  doc: string;
+  video: string;
+}
+export interface State {
+  version: number;
+  passed: number;
+  streak: number;
+  balance: number;
+  today: number;
+  rest: boolean;
+  result: boolean[] | null;
+  topics: { name: string; lab: string; lessons: Lesson[] }[];
+  shop: { name: string; price: number }[];
+  entries: { day: string; label: string; delta: number }[];
+}

@@ -1,0 +1,13 @@
+<h1>Histórico</h1>
+<article>
+  @for (e of entries(); track $index) {
+    <div class="row">
+      <div>
+        <small>{{ e.day.split('-').reverse().join('/') }}</small>{{ e.label }}
+      </div>
+      <span>{{ e.delta > 0 ? '+' : '' }}{{ e.delta }} XP</span>
+    </div>
+  } @empty {
+    <p>Seu primeiro módulo aprovado vai aparecer aqui.</p>
+  }
+</article>
