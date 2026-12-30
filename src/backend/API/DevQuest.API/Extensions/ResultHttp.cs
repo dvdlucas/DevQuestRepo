@@ -19,6 +19,7 @@ internal static class ResultHttp
     {
         var (status, code, message) = failure switch
         {
+            Failure.DraftNotFound => (404, "draft_not_found", "Trilha não encontrada."),
             Failure.InvalidInput => (400, "validation_error", "Confira os campos e os limites de tamanho."),
             Failure.PracticeBusy => (429, "practice_busy", "Tente novamente em alguns segundos."),
             Failure.StaleVersion => Conflict("Dados alterados. Atualize e tente novamente."),

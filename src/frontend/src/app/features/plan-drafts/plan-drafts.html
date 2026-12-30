@@ -1,0 +1,157 @@
+<div class="studio">
+  <section class="catalog" aria-labelledby="trails-heading">
+    <h1 id="trails-heading">Trilhas</h1>
+    <button class="cta" [disabled]="busy()" (click)="open(null)">Nova trilha</button>
+    <label class="archive-filter">
+      <input type="checkbox" [(ngModel)]="showArchived" />
+      Mostrar arquivadas
+    </label>
+    <ul>
+      @for (draft of drafts(); track draft.id) {
+        @if (!draft.archived || showArchived) {
+          <li>
+            <button
+              [disabled]="busy()"
+              [attr.aria-current]="selected?.id === draft.id ? 'true' : null"
+              (click)="open(draft)"
+            >
+              <strong>{{ draft.content.name }}</strong>
+              <small
+                >{{ draft.archived ? 'Arquivada' : 'Rascunho' }} ·
+                {{ draft.content.days.length }} dia(s)</small
+              >
+            </button>
+          </li>
+        }
+      } @empty {
+        @if (!busy() && !error()) {
+          <li>Nenhuma trilha criada.</li>
+        }
+      }
+    </ul>
+    <button [disabled]="busy()" (click)="load()">Atualizar lista</button>
+  </section>
+  <section class="editor" aria-labelledby="editor-heading">
+    <h2 id="editor-heading">
+      {{ selected?.content?.name || (content ? 'Nova trilha' : 'Editor de trilhas') }}
+    </h2>
+    <p>
+      Prepare dias e módulos em rascunho. A trilha em estudo continua disponível em Minha trilha.
+    </p>
+    @if (error()) {
+      <p class="notice" role="alert">{{ error() }}</p>
+    }
+    @if (notice()) {
+      <p class="notice" role="status">{{ notice() }}</p>
+    }
+
+    @if (content; as plan) {
+      <form (ngSubmit)="save()" ngNativeValidate>
+        <fieldset [disabled]="busy()">
+          <label
+            >Nome da trilha <input required maxlength="120" [(ngModel)]="plan.name" name="name"
+          /></label>
+          @for (day of plan.days; track day; let d = $index) {
+            <fieldset class="day">
+              <legend>Dia {{ d + 1 }}</legend>
+              <label
+                >Título do dia <input maxlength="120" [(ngModel)]="day.name" [name]="'day-' + d"
+              /></label>
+              <div class="actions">
+                <button type="button" [disabled]="d === 0" (click)="move(plan.days, d, -1)">
+                  Subir dia
+                </button>
+                <button
+                  type="button"
+                  [disabled]="d === plan.days.length - 1"
+                  (click)="move(plan.days, d, 1)"
+                >
+                  Descer dia
+                </button>
+                <button type="button" (click)="plan.days.splice(d, 1)">Remover dia</button>
+              </div>
+              @for (module of day.modules; track module; let m = $index) {
+                <details>
+                  <summary>Módulo {{ m + 1 }} · {{ module.name || 'Sem título' }}</summary>
+                  <fieldset [ngModelGroup]="'module-' + d + '-' + m">
+                    <label
+                      >Título do módulo
+                      <input maxlength="120" [(ngModel)]="module.name" name="title"
+                    /></label>
+                    <label
+                      >Guia de estudo
+                      <textarea maxlength="4000" [(ngModel)]="module.guide" name="guide"></textarea>
+                    </label>
+                    <label
+                      >Exercício
+                      <textarea maxlength="4000" [(ngModel)]="module.task" name="task"></textarea>
+                    </label>
+                    <label
+                      >Link do vídeo gratuito em português
+                      <input type="url" maxlength="2048" [(ngModel)]="module.video" name="video"
+                    /></label>
+                    <label
+                      >Link da documentação gratuita
+                      <input
+                        type="url"
+                        maxlength="2048"
+                        [(ngModel)]="module.documentation"
+                        name="doc"
+                    /></label>
+                    <label
+                      >Pergunta de entrevista
+                      <textarea
+                        maxlength="4000"
+                        [(ngModel)]="module.interview"
+                        name="interview"
+                      ></textarea>
+                    </label>
+                    <label
+                      >Código inicial
+                      <textarea
+                        class="code"
+                        spellcheck="false"
+                        maxlength="8000"
+                        [(ngModel)]="module.starterCode"
+                        name="code"
+                      ></textarea>
+                    </label>
+                    <div class="actions">
+                      <button type="button" [disabled]="m === 0" (click)="move(day.modules, m, -1)">
+                        Subir módulo
+                      </button>
+                      <button
+                        type="button"
+                        [disabled]="m === day.modules.length - 1"
+                        (click)="move(day.modules, m, 1)"
+                      >
+                        Descer módulo
+                      </button>
+                      <button type="button" (click)="day.modules.splice(m, 1)">
+                        Remover módulo
+                      </button>
+                    </div>
+                  </fieldset>
+                </details>
+              }
+              <button type="button" [disabled]="day.modules.length >= 12" (click)="addModule(day)">
+                Adicionar módulo
+              </button>
+            </fieldset>
+          }
+          <div class="actions">
+            <button type="button" [disabled]="plan.days.length >= 30" (click)="addDay(plan)">
+              Adicionar dia
+            </button>
+            <button class="cta" type="submit">Salvar rascunho</button>
+            @if (selected; as draft) {
+              <button type="button" (click)="save(!draft.archived)">
+                {{ draft.archived ? 'Restaurar trilha' : 'Arquivar trilha' }}
+              </button>
+            }
+          </div>
+        </fieldset>
+      </form>
+    }
+  </section>
+</div>

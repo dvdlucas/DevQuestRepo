@@ -16,5 +16,9 @@ export const routes: Routes = [
     path: 'historico',
     loadComponent: () => import('./features/history/history').then((m) => m.HistoryPage),
   },
+  {
+    path: 'trilhas',
+    loadComponent: () => import('./features/plan-drafts/plan-drafts').then((m) => m.PlanDrafts),
+  },
   { path: '**', redirectTo: 'trilha' },
 ];

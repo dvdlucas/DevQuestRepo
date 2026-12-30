@@ -1,3 +1,4 @@
+using DevQuest.Services.Validator;
 using DevQuest.Entities;
 using DevQuest.API.Model.Request;
 using DevQuest.Application;
@@ -24,6 +25,10 @@ public static class DependencyInjection
             xp.GetValue("DailyPenalty", XpPolicy.Default.DailyPenalty)));
         services.AddDbContext<StudyDb>(options => options.UseSqlServer(connection));
         services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IPlanDraftRepository, PlanDraftRepository>();
+        services.AddScoped<IPlanDraftService, PlanDraftService>();
+        services.AddScoped<IPlanDraftApp, PlanDraftApp>();
+        services.AddScoped<IValidator<PlanContent>, PlanContentValidator>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IJourneyRepository, JourneyRepository>();
         services.AddScoped<ICourseRepository, CourseRepository>();

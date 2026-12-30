@@ -9,9 +9,9 @@ import { StudyStore } from './core/study-store';
 })
 export class App {
   store = inject(StudyStore);
-  pages = ['Minha trilha', 'Recompensas', 'Histórico'];
-  paths = ['/trilha', '/recompensas', '/historico'];
-  symbols = ['Map', 'Gift', 'History'];
+  pages = ['Minha trilha', 'Recompensas', 'Histórico', 'Trilhas'];
+  paths = ['/trilha', '/recompensas', '/historico', '/trilhas'];
+  symbols = ['Map', 'Gift', 'History', 'Map'];
   constructor() {
     void this.store.load();
   }

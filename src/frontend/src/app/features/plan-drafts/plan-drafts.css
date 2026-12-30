@@ -1,0 +1,99 @@
+.studio {
+  display: grid;
+  grid-template-columns: minmax(11rem, 15rem) minmax(0, 1fr);
+  gap: clamp(1rem, 4vw, 3rem);
+}
+.catalog {
+  border-inline-end: 1px solid var(--line);
+  padding-inline-end: 1rem;
+}
+.catalog ul {
+  list-style: none;
+  padding: 0;
+}
+.catalog li button {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.catalog [aria-current] {
+  border-color: var(--mint);
+}
+small,
+.editor p {
+  color: var(--dim);
+}
+.archive-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+fieldset {
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.day {
+  border-top: 1px solid var(--line);
+  padding-block: 0.75rem 1.25rem;
+  margin-block: 1rem;
+}
+legend {
+  padding-inline-end: 0.6rem;
+  font-weight: 700;
+}
+.editor label {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.8rem;
+}
+.editor input,
+.editor textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+textarea {
+  resize: vertical;
+  min-height: 5rem;
+}
+.code {
+  font-family: monospace;
+}
+details {
+  border-inline-start: 2px solid var(--line);
+  margin-block: 1rem;
+  padding-inline-start: 0.75rem;
+}
+summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  margin-bottom: 0.65rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+:where(button, input, summary, textarea):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 2px;
+}
+@media (max-width: 680px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .catalog {
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0 0 1rem;
+  }
+}

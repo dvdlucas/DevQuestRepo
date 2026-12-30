@@ -20,9 +20,13 @@ Com o servidor de testes em 5198, execute node e2e/practice.mjs em src/frontend.
 
 Consulte o [roadmap das cinco fases e onze sprints](docs/ROADMAP.md), a [especificação da primeira entrega](docs/specs/006-fase-1-api.md) e o [guia de configuração e diagnóstico](docs/decisions/004-api-operacao.md).
 
-Com o perfil Development do Visual Studio ou o comando dotnet watch abaixo, abra [Swagger UI](http://localhost:5187/swagger/index.html). O documento [OpenAPI v1](http://localhost:5187/swagger/v1/swagger.json) descreve as sete operações. O servidor integrado usa Production por padrão e mantém o Swagger desativado.
+Com o perfil Development do Visual Studio ou o comando dotnet watch abaixo, abra [Swagger UI](http://localhost:5187/swagger/index.html). O documento [OpenAPI v1](http://localhost:5187/swagger/v1/swagger.json) descreve as operações da API. O servidor integrado usa Production por padrão e mantém o Swagger desativado.
 
 A conexão padrão está em [appsettings.json](src/backend/API/DevQuest.API/appsettings.json). Para alterá-la na sessão, defina a variável de ambiente ConnectionStrings__DefaultConnection. A variável legada DEVQUEST_SQL continua tendo prioridade quando preenchida. Os registros da API são emitidos em JSON no console. Use o traceId de uma falha para encontrar a chamada correspondente.
+
+## Editor de trilhas
+
+Abra **Trilhas** para criar, ordenar e arquivar rascunhos de dias e módulos. É possível preencher o guia, o exercício, os links, a pergunta de entrevista e o código inicial. A migration `AddPlanDrafts` cria a tabela de rascunhos. O fluxo de estudo continua usando a trilha ativa existente. [Especificação do editor](docs/specs/009-rascunhos.md)
 
 ## XP e atualização do banco
 

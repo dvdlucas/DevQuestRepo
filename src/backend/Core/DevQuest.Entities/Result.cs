@@ -10,6 +10,7 @@ public enum Failure
     ModuleLocked,
     InvalidChoice,
     EditorUnavailable,
+    DraftNotFound,
     PracticeBusy
 }
 

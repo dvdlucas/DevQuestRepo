@@ -2,7 +2,7 @@
 
 O objetivo é transformar de duas a três horas de estudo por dia em prática verificável para entrevistas. O programa começa com nove dias de conteúdo. A evolução do produto se organiza em cinco fases temáticas e onze sprints de entrega. A ordem das sprints considera dependências entre as fases.
 
-**Estado atual** · Fase 1 concluída. A próxima entrega é a edição de trilhas na Sprint 02. A trilha inicial, os questionários, o extrato, a loja, o editor de SOLID e as entrevistas escritas já existem. O servidor usa SQL Server, EF Core, Dapper e FluentValidation. O produto ainda é individual e local.
+**Estado atual** · Fase 1 concluída. A Sprint 02 começou com o editor de trilhas em rascunho. A trilha inicial, os questionários, o extrato, a loja, o editor de SOLID e as entrevistas escritas já existem. O servidor usa SQL Server, EF Core, Dapper e FluentValidation. O produto ainda é individual e local.
 
 ## Sequência de entregas
 
@@ -55,6 +55,8 @@ A Sprint 01 começa pela [especificação 006](specs/006-fase-1-api.md). As dema
 **Meta** · Permitir que o estudante acrescente conteúdos, pratique e revise os pontos em que mais erra.
 
 ### Gestão da trilha • Sprint 02
+
+- [x] Editor de rascunhos com dias, módulos, links, prática, entrevista, ordenação e arquivamento. [Especificação 009](specs/009-rascunhos.md)
 
 - Cadastrar, editar, ordenar e arquivar planos, dias, módulos, material, exercícios e critérios. Distinguir rascunho e publicação. Incluir documentação gratuita e vídeos em português brasileiro.
 - Separar o identificador estável da posição na trilha. Remover a dependência de nove pares fixos no painel e na progressão. Preservar a versão do conteúdo de cada tentativa.
