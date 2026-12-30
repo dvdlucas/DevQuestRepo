@@ -15,7 +15,7 @@ public static class DependencyInjection
 {
     public static void AddDevQuest(this IServiceCollection services, IConfiguration configuration)
     {
-        var connection = configuration["DEVQUEST_SQL"] ?? @"Server=(localdb)\MSSQLLocalDB;Database=DevQuestStudy;Integrated Security=true;TrustServerCertificate=True";
+        var connection = configuration.ResolveDatabase();
         services.AddDbContext<StudyDb>(options => options.UseSqlServer(connection));
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IUnitOfWork, UnitOfWork>();

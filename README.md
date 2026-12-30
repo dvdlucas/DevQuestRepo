@@ -16,6 +16,14 @@ O editor e a entrevista guardam uma cópia local e sincronizam o último rascunh
 
 Com o servidor de testes em 5198, execute node e2e/practice.mjs em src/frontend. Veja [especificação](docs/specs/003-pratica-solid.md).
 
+## Planejamento e API
+
+Consulte o [roadmap das cinco fases e onze sprints](docs/ROADMAP.md), a [especificação da primeira entrega](docs/specs/006-fase-1-api.md) e o [guia de configuração e diagnóstico](docs/decisions/004-api-operacao.md).
+
+Com o perfil Development do Visual Studio ou o comando dotnet watch abaixo, abra [Swagger UI](http://localhost:5187/swagger/index.html). O documento [OpenAPI v1](http://localhost:5187/swagger/v1/swagger.json) descreve as sete operações. O servidor integrado usa Production por padrão e mantém o Swagger desativado.
+
+A conexão padrão está em [appsettings.json](src/backend/API/DevQuest.API/appsettings.json). Para alterá-la na sessão, defina a variável de ambiente ConnectionStrings__DefaultConnection. A variável legada DEVQUEST_SQL continua tendo prioridade quando preenchida. Os registros da API são emitidos em JSON no console. Use o traceId de uma falha para encontrar a chamada correspondente.
+
 ## Início rápido no Windows
 
 Use .NET SDK 9, Node 22.15 ou compatível, npm e SQL Server LocalDB com a instância MSSQLLocalDB. Execute na raiz do repositório, em PowerShell.

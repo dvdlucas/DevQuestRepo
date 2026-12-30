@@ -4,5 +4,7 @@
     <ProjectReference Include="../../Core/DevQuest.Repository/DevQuest.Repository.csproj" />
     <ProjectReference Include="../../Core/DevQuest.Services/DevQuest.Services.csproj" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.14" PrivateAssets="all" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.3.1" />
+    <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
   </ItemGroup>
 </Project>
