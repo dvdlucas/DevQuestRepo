@@ -2,7 +2,7 @@
 
 O objetivo é transformar de duas a três horas de estudo por dia em prática verificável para entrevistas. O programa começa com nove dias de conteúdo. A evolução do produto se organiza em cinco fases temáticas e onze sprints de entrega. A ordem das sprints considera dependências entre as fases.
 
-**Estado atual** · Fase 1 em andamento. A trilha inicial, os questionários, o extrato, a loja, o editor de SOLID e as entrevistas escritas já existem. O servidor usa SQL Server, EF Core, Dapper e FluentValidation. O produto ainda é individual e local.
+**Estado atual** · Fase 1 concluída. A próxima entrega é a edição de trilhas na Sprint 02. A trilha inicial, os questionários, o extrato, a loja, o editor de SOLID e as entrevistas escritas já existem. O servidor usa SQL Server, EF Core, Dapper e FluentValidation. O produto ainda é individual e local.
 
 ## Sequência de entregas
 
@@ -37,7 +37,7 @@ A Sprint 01 começa pela [especificação 006](specs/006-fase-1-api.md). As dema
 | Auditoria | Definir CreatedAt e UpdatedAt em UTC nas entidades editáveis. Preservar o dia local da ofensiva. Não inventar datas históricas desconhecidas. |
 | Regressão | Cobrir validação, concorrência, atualização parcial de rascunhos, rollback e compatibilidade das rotas. |
 
-**Ordem interna** · Primeiro configuração, documentação e diagnóstico. A segunda entrega implementou Result para as recusas da jornada e das práticas. Preparar a política de XP e a auditoria com testes e migration revisada antes da tela administrativa da Sprint 03. [Decisão técnica da primeira entrega](decisions/004-api-operacao.md).
+**Ordem interna** · Primeiro configuração, documentação e diagnóstico. A segunda entrega implementou Result para as recusas da jornada e das práticas. A terceira entrega trouxe a política de XP e a auditoria. A tela administrativa de XP está prevista para a Sprint 03. [Decisão técnica da primeira entrega](decisions/004-api-operacao.md).
 
 ### Progresso da Sprint 01
 
@@ -47,8 +47,8 @@ A Sprint 01 começa pela [especificação 006](specs/006-fase-1-api.md). As dema
 - [x] Formato comum para erros de validação, conflitos e falhas internas.
 - [x] Seis testes de contrato, incluindo os ambientes Development e Production. A primeira entrega passou nos 40 testes do backend, com 23 unitários, 8 de arquitetura e 9 de integração.
 - [x] [Result Pattern para recusas esperadas](decisions/005-result.md), com rollback e compatibilidade HTTP. A [especificação 007](specs/007-result.md) foi validada com 24 testes unitários, 8 de arquitetura e 9 de integração.
-- [ ] Política configurável de XP com valores exibidos no Angular.
-- [ ] Auditoria temporal e migration para os registros editáveis.
+- [x] [Política configurável de XP](decisions/006-xp-auditoria.md) com valores exibidos no Angular.
+- [x] Auditoria temporal e migration para os registros editáveis. A [especificação 008](specs/008-xp-auditoria.md) passou em 28 testes unitários, 8 de arquitetura e 10 de integração.
 
 ## Fase 2 • Melhorar a aprendizagem
 

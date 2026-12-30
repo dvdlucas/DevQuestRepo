@@ -1,7 +1,7 @@
 using DevQuest.Entities;
 using Microsoft.EntityFrameworkCore;
 namespace DevQuest.Repository.Context;
-public sealed class StudyDb(DbContextOptions<StudyDb> options) : DbContext(options)
+public sealed class StudyDb(DbContextOptions<StudyDb> options, TimeProvider? clock = null) : DbContext(options)
 {
     public DbSet<User> Users => Set<User>();
     public DbSet<StudyPlan> StudyPlans => Set<StudyPlan>();
@@ -19,6 +19,34 @@ public sealed class StudyDb(DbContextOptions<StudyDb> options) : DbContext(optio
     public DbSet<Attempt> AssessmentAttempts => Set<Attempt>();
     public DbSet<CodeSubmission> CodeSubmissions => Set<CodeSubmission>();
     public DbSet<InterviewAnswer> InterviewAnswers => Set<InterviewAnswer>();
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        StampChanges();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        StampChanges();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void StampChanges()
+    {
+        var now = (clock ?? TimeProvider.System).GetUtcNow();
+        foreach (var entry in ChangeTracker.Entries<AuditedEntity>())
+        {
+            if (entry.State == EntityState.Added)
+                entry.Property(x => x.CreatedAt).CurrentValue = now;
+            else if (entry.State == EntityState.Modified)
+                entry.Property(x => x.CreatedAt).IsModified = false;
+            else
+                continue;
+
+            entry.Property(x => x.UpdatedAt).CurrentValue = now;
+        }
+    }
+
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.Entity<User>().ToTable("Users");

@@ -24,7 +24,10 @@
       }}
     </p>
     <hr />
-    <p>Um dia sem estudar zera a sequência e custa até 50 XP após a primeira aprovação.</p>
+    <p>
+      Um dia sem estudar zera a sequência e custa até {{ s.xp.dailyPenalty }} XP após a primeira
+      aprovação.
+    </p>
   </article>
   <article>
     <h3><i symbol="Layers"></i> Progresso geral</h3>
@@ -33,6 +36,6 @@
       ><span>{{ ((done * 100) / 18).toFixed(0) }}%</span>
     </div>
     <progress [value]="done" max="18"></progress>
-    <p>Após a trilha, uma revisão por dia vale +100 XP.</p>
+    <p>Após a trilha, uma revisão por dia vale +{{ s.xp.review }} XP.</p>
   </article>
 </aside>

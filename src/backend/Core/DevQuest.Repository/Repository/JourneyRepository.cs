@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DevQuest.Repository.Repository;
 
-public sealed class JourneyRepository(StudyDb db) : IJourneyRepository
+public sealed class JourneyRepository(StudyDb db, XpPolicy? xp = null) : IJourneyRepository
 {
     public async Task<JourneyState> LoadForUpdateAsync(CancellationToken ct)
     {
@@ -15,7 +15,7 @@ public sealed class JourneyRepository(StudyDb db) : IJourneyRepository
         var ledger = await db.XpTransactions.Where(x => x.UserId == user.Id).OrderBy(x => x.Id)
             .Select(x => new Entry(x.Day, x.Label, x.Delta)).ToListAsync(ct);
         var shop = await db.Rewards.OrderBy(x => x.Id).Select(x => new Reward(x.Name, x.Price)).ToListAsync(ct);
-        var journey = new Journey(user.Version, user.Passed, streak.Days, streak.Checked, ledger) { Shop = shop };
+        var journey = new Journey(user.Version, user.Passed, streak.Days, streak.Checked, ledger) { Shop = shop, Xp = xp ?? XpPolicy.Default };
         return new JourneyState(user, streak, journey);
     }
 

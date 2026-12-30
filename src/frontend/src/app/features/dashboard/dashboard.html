@@ -1,4 +1,5 @@
-@let current = store.current();@let done = store.done();@let wait = store.wait();
+@let xp = store.state()!.xp; @let current = store.current();@let done = store.done();
+@let wait = store.wait();
 <div class="layout">
   <section>
     <article class="hero">
@@ -11,7 +12,12 @@
         }}　 •　 MÓDULO {{ (current % 2) + 1 }}</small
       >
       <h1>{{ wait ? 'Revisão em dia!' : store.lessons()[current].title }}</h1>
-      <p><i symbol="Clock3"></i> 60 min　 <i symbol="Zap"></i> +100 XP</p>
+      <p>
+        <i symbol="Clock3"></i> 60 min　 <i symbol="Zap"></i> +{{
+          done === store.lessons().length ? xp.review : xp.module
+        }}
+        XP
+      </p>
       <button class="cta" [disabled]="wait" [routerLink]="['/aula', current]">
         {{
           wait

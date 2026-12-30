@@ -1,6 +1,6 @@
 namespace DevQuest.Entities;
 
-public sealed class QuestionOption
+public sealed class QuestionOption : AuditedEntity
 {
     public int Id { get; set; }
     public int QuestionId { get; set; }

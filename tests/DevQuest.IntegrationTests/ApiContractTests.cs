@@ -104,6 +104,8 @@ public class ApiContractTests
             await DatabaseSeed.Initialize(db);
             await app.StartAsync();
             using var client = app.GetTestClient();
+            var state = await client.GetFromJsonAsync<JsonElement>("/api/v1/journey");
+            Assert.Equal(125, state.GetProperty("xp").GetProperty("module").GetInt32());
             foreach (var path in new[] { "/api/v1/journey/redeem", "/api/buy" })
             {
                 var response = await client.PostAsJsonAsync(path, new { version = 0, id = 1 });
@@ -137,6 +139,7 @@ public class ApiContractTests
         });
         builder.WebHost.UseTestServer();
         builder.Configuration["DEVQUEST_SQL"] = connection ?? "Server=127.0.0.1,1;Database=NeverConnect;Connect Timeout=1";
+        builder.Configuration["Xp:Module"] = "125";
         return ApiHost.Build(builder);
     }
 }

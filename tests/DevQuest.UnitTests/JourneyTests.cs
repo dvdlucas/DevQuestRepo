@@ -11,6 +11,29 @@ public class JourneyTests
 
     private Result<bool[]> Pass(int i) => journey.Submit(course, i, "A", " srp ", day);
 
+    [Fact]
+    public void PolicyUsesSeparateCreditsAndPreservesHistory()
+    {
+        var ledger = new Journey(1, 3, 1, day, [new Entry(day, "Anterior", 100)])
+        {
+            Shop = journey.Shop,
+            Xp = new XpPolicy(125, 40, 15)
+        };
+        ledger.Submit(course, 3, "A", "SRP", day);
+        ledger.Submit(course, 0, "A", "SRP", day.AddDays(1));
+        ledger.CloseDays(day.AddDays(3));
+        ledger.CloseDays(day.AddDays(3));
+        Assert.Equal(new[] { 100, 125, 40, -15 }, ledger.Entries.Select(e => e.Delta));
+        Assert.Equal(250, ledger.Balance);
+    }
+
+    [Theory]
+    [InlineData(0, 10, 10)]
+    [InlineData(10, -1, 10)]
+    [InlineData(10, 10, 10001)]
+    public void RejectInvalidXp(int module, int review, int penalty) =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => new XpPolicy(module, review, penalty));
+
     [Theory]
     [InlineData("A", "DIP")]
     [InlineData("B", "SRP")]

@@ -14,6 +14,7 @@ export interface State {
   passed: number;
   streak: number;
   balance: number;
+  xp: { module: number; review: number; dailyPenalty: number };
   today: number;
   rest: boolean;
   result: boolean[] | null;

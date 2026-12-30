@@ -6,7 +6,7 @@ using DevQuest.Services.Practice;
 
 namespace DevQuest.Services;
 
-public sealed class PracticeService(IDraftRepository drafts, TimeProvider clock) : IPracticeService
+public sealed class PracticeService(IDraftRepository drafts) : IPracticeService
 {
     private static readonly SemaphoreSlim Slots = new(2);
 
@@ -22,14 +22,12 @@ public sealed class PracticeService(IDraftRepository drafts, TimeProvider clock)
         if (loaded.Error is Failure rejection) return Result.Fail(rejection);
 
         var draft = loaded.Value;
-        var now = clock.GetUtcNow();
 
         if (code != null)
         {
             if (draft.Exercise is not { } exercise) return Result.Fail(Failure.EditorUnavailable);
             var submission = draft.Code ?? new CodeSubmission { UserId = draft.User.Id, ExerciseId = exercise.Id };
             submission.Text = code;
-            submission.Updated = now;
             if (draft.Code == null) drafts.AddCode(submission);
         }
 
@@ -37,7 +35,6 @@ public sealed class PracticeService(IDraftRepository drafts, TimeProvider clock)
         {
             var answer = draft.Interview ?? new InterviewAnswer { UserId = draft.User.Id, ModuleId = moduleId };
             answer.Text = interview;
-            answer.Updated = now;
             if (draft.Interview == null) drafts.AddInterview(answer);
         }
         return Result.Success();

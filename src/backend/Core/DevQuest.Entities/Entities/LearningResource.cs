@@ -1,6 +1,6 @@
 namespace DevQuest.Entities;
 
-public sealed class LearningResource
+public sealed class LearningResource : AuditedEntity
 {
     public int Id { get; set; }
     public int ModuleId { get; set; }

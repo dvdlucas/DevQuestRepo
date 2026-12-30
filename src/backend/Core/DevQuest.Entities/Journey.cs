@@ -18,6 +18,7 @@ public sealed class Journey
     public int Passed { get; private set; }
     public int Streak { get; private set; }
     public DateOnly? Checked { get; private set; }
+    public XpPolicy Xp { get; init; } = XpPolicy.Default;
     public int Balance => Entries.Sum(e => e.Delta);
 
     public Result CheckVersion(int expected) =>
@@ -33,7 +34,7 @@ public sealed class Journey
         {
             if (Today(d) > 0 || Rest(d)) continue;
             Streak = 0;
-            if (Balance > 0) entries.Add(new(d, "Dia sem estudo", -Math.Min(50, Balance)));
+            if (Balance > 0) entries.Add(new(d, "Dia sem estudo", -Math.Min(Xp.DailyPenalty, Balance)));
         }
         Checked = today;
         Version++;
@@ -59,7 +60,9 @@ public sealed class Journey
         {
             if (Today(day) == 0) Streak++;
             Checked = day;
-            entries.Add(new(day, (Passed >= course.Length ? "Revisão • " : "") + lesson.Title, 100));
+            var review = Passed >= course.Length;
+            var label = review ? "Revisão • " + lesson.Title : lesson.Title;
+            entries.Add(new(day, label, review ? Xp.Review : Xp.Module));
             Passed++;
             Version++;
         }

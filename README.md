@@ -24,6 +24,12 @@ Com o perfil Development do Visual Studio ou o comando dotnet watch abaixo, abra
 
 A conexão padrão está em [appsettings.json](src/backend/API/DevQuest.API/appsettings.json). Para alterá-la na sessão, defina a variável de ambiente ConnectionStrings__DefaultConnection. A variável legada DEVQUEST_SQL continua tendo prioridade quando preenchida. Os registros da API são emitidos em JSON no console. Use o traceId de uma falha para encontrar a chamada correspondente.
 
+## XP e atualização do banco
+
+A seção `Xp` do appsettings.json controla a aprovação, a revisão e a penalidade por falta. Veja [como configurar os valores e conferir a auditoria](docs/decisions/006-xp-auditoria.md). Se usar o pacote integrado, compile novamente após editar a configuração ou use variáveis de ambiente antes de iniciar.
+
+**Faça backup do banco existente antes de iniciar a nova versão.** A API aplica a migration `AuditEditableEntities` automaticamente. Ela preserva as datas de atualização dos rascunhos e mantém datas antigas desconhecidas como nulas.
+
 ## Início rápido no Windows
 
 Use .NET SDK 9, Node 22.15 ou compatível, npm e SQL Server LocalDB com a instância MSSQLLocalDB. Execute na raiz do repositório, em PowerShell.

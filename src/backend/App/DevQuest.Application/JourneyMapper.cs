@@ -8,5 +8,5 @@ internal static class JourneyMapper
         new(j.Version, j.Passed, j.Streak, j.Balance, j.Entries, j.Today(day), j.Rest(day), result, j.Shop,
             topics.Select(t => new TopicResponse(t.Name, t.Lab, t.Lessons.Select(l =>
                 new LessonResponse(l.Title, l.Guide, l.Task, l.Video, l.Doc, l.Question,
-                    l.Options.OrderBy(_ => Random.Shared.Next()).ToArray(), l.Prompt, l.Hint)).ToArray())).ToArray());
+                    l.Options.OrderBy(_ => Random.Shared.Next()).ToArray(), l.Prompt, l.Hint)).ToArray())).ToArray(), j.Xp);
 }

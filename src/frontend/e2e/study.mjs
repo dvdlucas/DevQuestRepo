@@ -15,6 +15,11 @@ try {
   await p.waitForTimeout(800);
   console.log((await p.locator('body').innerText()).slice(0, 300));
   await p.locator('.hero').waitFor();
+  const { xp } = await (await p.request.get('http://localhost:5198/api/v1/journey')).json();
+  assert((await p.locator('.hero').innerText()).includes('+' + xp.module + ' XP'));
+  const profile = await p.locator('app-profile').innerText();
+  assert(profile.includes('+' + xp.review + ' XP'));
+  assert(profile.includes('até ' + xp.dailyPenalty + ' XP'));
   for (let i = 0; i < 4; i++) {
     const l = lessons[i];
     await p.locator('.hero button').click();
@@ -41,7 +46,7 @@ try {
   await p.reload();
   await p.getByText('Minha trilha', { exact: true }).click();
   await p.locator('.hero').waitFor();
-  assert.equal(await p.locator('.stats .gold').innerText(), '0 XP');
+  assert.equal(await p.locator('.stats .gold').innerText(), 4 * xp.module - 400 + ' XP');
   await p.setViewportSize({ width: 375, height: 810 });
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= 375));
   console.log('OK navegador');

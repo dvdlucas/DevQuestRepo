@@ -1,3 +1,4 @@
+using DevQuest.Entities;
 using DevQuest.API.Model.Request;
 using DevQuest.Application;
 using DevQuest.Application.Interface;
@@ -16,6 +17,11 @@ public static class DependencyInjection
     public static void AddDevQuest(this IServiceCollection services, IConfiguration configuration)
     {
         var connection = configuration.ResolveDatabase();
+        var xp = configuration.GetSection("Xp");
+        services.AddSingleton(new XpPolicy(
+            xp.GetValue("Module", XpPolicy.Default.Module),
+            xp.GetValue("Review", XpPolicy.Default.Review),
+            xp.GetValue("DailyPenalty", XpPolicy.Default.DailyPenalty)));
         services.AddDbContext<StudyDb>(options => options.UseSqlServer(connection));
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IUnitOfWork, UnitOfWork>();

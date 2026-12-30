@@ -22,7 +22,10 @@ export class Assessment {
     const result = await this.store.submit(this.id(), this.choice.value, this.answer.value);
     if (!result?.result) return;
     if (result.result.every(Boolean)) {
-      this.store.message.set('Módulo concluído! 100% de acertos • +100 XP');
+      const credit = result.entries[result.entries.length - 1].delta;
+      const title =
+        result.passed > this.store.lessons().length ? 'Revisão concluída' : 'Módulo concluído';
+      this.store.message.set(`${title}! 100% de acertos • +${credit} XP`);
       await this.router.navigateByUrl('/trilha');
     } else {
       this.feedback.set(result.result);

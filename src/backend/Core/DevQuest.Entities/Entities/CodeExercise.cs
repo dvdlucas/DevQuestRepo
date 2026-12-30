@@ -1,6 +1,6 @@
 namespace DevQuest.Entities;
 
-public sealed class CodeExercise
+public sealed class CodeExercise : AuditedEntity
 {
     public int Id { get; set; }
     public int ModuleId { get; set; }

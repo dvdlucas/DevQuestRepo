@@ -52,7 +52,7 @@ public class SubmissionTests
             Assert.Equal(1, await db.UserModuleProgress.CountAsync());
 
             PracticeApp Practice(StudyDb context) => new(
-                new PracticeService(new DraftRepository(context), TimeProvider.System),
+                new PracticeService(new DraftRepository(context)),
                 new UnitOfWork(context), new SaveDraftValidator(), new AnalyzeCodeValidator());
 
             var app = Practice(db);

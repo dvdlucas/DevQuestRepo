@@ -1,6 +1,6 @@
 namespace DevQuest.Entities;
 
-public sealed class Streak
+public sealed class Streak : AuditedEntity
 {
     public int Id { get; set; }
     public int UserId { get; set; }
