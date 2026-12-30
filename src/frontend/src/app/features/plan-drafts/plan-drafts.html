@@ -30,6 +30,20 @@
       }
     </ul>
     <button [disabled]="busy()" (click)="load()">Atualizar lista</button>
+    <h2>Publicadas</h2>
+    <ul>
+      @for (plan of published(); track plan.id) {
+        <li>
+          <button type="button" [disabled]="busy() || plan.active" (click)="activate(plan)">
+            <strong>{{ plan.name }}</strong>
+            <small
+              >{{ plan.version ? 'Versão ' + plan.version + ' · ' : ''
+              }}{{ plan.active ? 'Ativa' : 'Estudar' }}</small
+            >
+          </button>
+        </li>
+      }
+    </ul>
   </section>
   <section class="editor" aria-labelledby="editor-heading">
     <h2 id="editor-heading">
@@ -116,6 +130,26 @@
                         name="code"
                       ></textarea>
                     </label>
+                    @if (module.quiz; as quiz) {
+                      <fieldset class="day">
+                        <legend>Questionário</legend>
+                        @for (field of quizFields; track field.key) {
+                          <label
+                            >{{ field.label }}
+                            <textarea
+                              maxlength="4000"
+                              [(ngModel)]="quiz[field.key]"
+                              [name]="field.key"
+                            ></textarea>
+                          </label>
+                        }
+                      </fieldset>
+                    } @else {
+                      <button type="button" (click)="addQuiz(module)">
+                        Adicionar questionário
+                      </button>
+                    }
+
                     <div class="actions">
                       <button type="button" [disabled]="m === 0" (click)="move(day.modules, m, -1)">
                         Subir módulo
@@ -145,6 +179,11 @@
             </button>
             <button class="cta" type="submit">Salvar rascunho</button>
             @if (selected; as draft) {
+              @if (!draft.archived) {
+                <button type="button" [disabled]="!savedDraft" (click)="publish()">
+                  Publicar versão salva
+                </button>
+              }
               <button type="button" (click)="save(!draft.archived)">
                 {{ draft.archived ? 'Restaurar trilha' : 'Arquivar trilha' }}
               </button>

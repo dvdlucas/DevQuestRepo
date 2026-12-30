@@ -5,7 +5,9 @@ import { Drafts } from './drafts';
   selector: 'app-interview',
   template: ` <h3>Treino de entrevista</h3>
     <label for="interview">
-      @if (lesson() === 0) {
+      @if (prompt()) {
+        {{ prompt() }}
+      } @else if (lesson() === 0) {
         Como você adicionaria um terceiro desconto sem editar Checkout? Explique o papel de SRP e
         OCP na sua solução e como testaria o envio do recibo.
       } @else {
@@ -56,6 +58,7 @@ import { Drafts } from './drafts';
   `,
 })
 export class Interview {
+  prompt = input('');
   lesson = input.required<number>();
   drafts = inject(Drafts);
   answer = signal(this.drafts.interview);

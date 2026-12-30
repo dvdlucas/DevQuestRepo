@@ -39,7 +39,7 @@ export class Drafts {
     }
     this.starter = remote?.starter ?? '';
     this.restore('interview', remote, this.interviewStatus);
-    if (id === 0) this.restore('code', remote, this.codeStatus);
+    if (id === 0 || remote?.starter != null) this.restore('code', remote, this.codeStatus);
     this.ready.set(true);
   }
 

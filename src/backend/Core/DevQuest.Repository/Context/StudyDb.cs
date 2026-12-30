@@ -50,6 +50,8 @@ public sealed class StudyDb(DbContextOptions<StudyDb> options, TimeProvider? clo
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.Entity<PlanDraftRecord>().ToTable("PlanDrafts");
+        model.Entity<User>().Property(x => x.ActivePlanId).HasDefaultValue(1);
+        model.Entity<StudyPlan>().HasIndex(x => new { x.SourceDraftId, x.DraftVersion }).IsUnique();
         model.Entity<User>().ToTable("Users");
         model.Entity<User>().Property(x => x.Id).ValueGeneratedNever();
         model.Entity<StudyPlan>().ToTable("StudyPlans");

@@ -10,4 +10,4 @@ public interface IDraftRepository
 }
 
 public sealed record DraftState(
-    User User, bool ModuleExists, CodeExercise? Exercise, CodeSubmission? Code, InterviewAnswer? Interview);
+    User User, bool ModuleAvailable, CodeExercise? Exercise, CodeSubmission? Code, InterviewAnswer? Interview);

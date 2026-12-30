@@ -1,4 +1,7 @@
 export interface Lesson {
+  id: number;
+  interview: string;
+  hasCode: boolean;
   title: string;
   guide: string;
   task: string;

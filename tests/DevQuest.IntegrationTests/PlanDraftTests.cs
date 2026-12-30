@@ -1,4 +1,6 @@
 using System.Net;
+using DevQuest.API.Model.Response;
+using DevQuest.Repository.Seeds;
 using System.Net.Http.Json;
 using DevQuest.API;
 using DevQuest.Entities;
@@ -55,6 +57,57 @@ public sealed class PlanDraftTests
             Assert.Equal(new[] { "Dia 2", "Dia 1" }, saved.Content.Days.Select(day => day.Name));
             Assert.Empty(await db.StudyPlans.ToListAsync());
             Assert.Empty(await db.XpTransactions.ToListAsync());
+
+            await DatabaseSeed.Initialize(db);
+            const string plans = "/api/v1/published-plans";
+            const string journey = "/api/v1/journey";
+            Assert.Equal(HttpStatusCode.Conflict, (await client.PostAsync($"{plans}/{draft.Id}/{saved.Version}", null)).StatusCode);
+
+            var module = new PlanModule("SELECT", "Leia o guia", "Faça uma consulta", "", "", "Explique SELECT", "SELECT 1;",
+                new("Qual comando consulta?", "SELECT", "DELETE", "Escreva o comando", "SELECT", ""));
+            async Task<PublishedPlan> PublishAsync(int version, PlanModule lesson)
+            {
+                var edited = await client.PutAsJsonAsync(url, new
+                {
+                    Version = version, Content = new PlanContent("SQL", [new("Consultas", [lesson])]), Archived = false
+                });
+                edited.EnsureSuccessStatusCode();
+                var snapshot = (await edited.Content.ReadFromJsonAsync<PlanDraft>())!;
+                var endpoint = $"{plans}/{draft.Id}/{snapshot.Version}";
+                var response = await client.PostAsync(endpoint, null);
+                response.EnsureSuccessStatusCode();
+                var plan = (await response.Content.ReadFromJsonAsync<PublishedPlan>())!;
+                var repeated = await client.PostAsync(endpoint, null);
+                Assert.Equal(plan, await repeated.Content.ReadFromJsonAsync<PublishedPlan>());
+                Assert.False(plan.Active);
+                return plan;
+            }
+
+            async Task<JourneyResponse> ActivateAsync(int planId)
+            {
+                Assert.Equal(HttpStatusCode.NoContent, (await client.PutAsync($"{plans}/{planId}/active", null)).StatusCode);
+                return (await client.GetFromJsonAsync<JourneyResponse>(journey))!;
+            }
+
+            var original = await PublishAsync(saved.Version, module);
+            var published = await ActivateAsync(original.Id);
+            var lesson = Assert.Single(Assert.Single(published.Topics).Lessons);
+            Assert.Equal("SELECT", lesson.Title);
+            Assert.True(lesson.HasCode);
+            var answer = await client.PostAsJsonAsync(journey + "/submit",
+                new { published.Version, lesson.Id, Choice = "SELECT", Answer = "SELECT" });
+            answer.EnsureSuccessStatusCode();
+            Assert.Equal(1, (await answer.Content.ReadFromJsonAsync<JourneyResponse>())!.Passed);
+            Assert.Equal(lesson.Id, (await db.AssessmentAttempts.SingleAsync()).ModuleId);
+            Assert.Equal(100, (await ActivateAsync(1)).Balance);
+            var revised = await PublishAsync(saved.Version + 1, module with { Name = "SELECT atualizado" });
+            Assert.NotEqual(original.Id, revised.Id);
+            var revisedJourney = await ActivateAsync(revised.Id);
+            Assert.Equal(0, revisedJourney.Passed);
+            Assert.NotEqual(lesson.Id, Assert.Single(Assert.Single(revisedJourney.Topics).Lessons).Id);
+            var resumed = await ActivateAsync(original.Id);
+            Assert.Equal(1, resumed.Passed);
+            Assert.Equal(lesson, Assert.Single(Assert.Single(resumed.Topics).Lessons) with { Options = lesson.Options });
         }
         finally { await db.Database.EnsureDeletedAsync(); }
     }

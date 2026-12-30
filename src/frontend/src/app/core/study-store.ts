@@ -16,6 +16,17 @@ export class StudyStore {
   readonly wait = computed(
     () => this.state()!.passed >= this.lessons().length && this.state()!.today > 0,
   );
+  readonly dayOffsets = computed(() => {
+    let position = 0;
+    return (this.state()?.topics ?? []).map((day) => {
+      const offset = position;
+      position += day.lessons.length;
+      return offset;
+    });
+  });
+  readonly currentDay = computed(
+    () => this.dayOffsets().filter((offset) => offset <= this.current()).length - 1,
+  );
   load() {
     return this.send();
   }

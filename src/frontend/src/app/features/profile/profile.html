@@ -1,4 +1,4 @@
-@let s = store.state()!;@let done = store.done();
+@let s = store.state()!;@let done = store.done(); @let total = store.lessons().length;
 <aside>
   <article>
     <h3><i symbol="Target"></i> Meta diária</h3>
@@ -32,10 +32,11 @@
   <article>
     <h3><i symbol="Layers"></i> Progresso geral</h3>
     <div class="meter">
-      <b>{{ done }} <em>/ 18</em></b
-      ><span>{{ ((done * 100) / 18).toFixed(0) }}%</span>
+      <b
+        >{{ done }} <em>/ {{ total }}</em></b
+      ><span>{{ ((done * 100) / total).toFixed(0) }}%</span>
     </div>
-    <progress [value]="done" max="18"></progress>
+    <progress [value]="done" [max]="total"></progress>
     <p>Após a trilha, uma revisão por dia vale +{{ s.xp.review }} XP.</p>
   </article>
 </aside>

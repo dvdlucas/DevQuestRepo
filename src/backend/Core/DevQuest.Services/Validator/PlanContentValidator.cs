@@ -20,6 +20,15 @@ public sealed class PlanContentValidator : AbstractValidator<PlanContent>
                 module.RuleFor(m => m.Task).NotNull().MaximumLength(4000);
                 module.RuleFor(m => m.Interview).NotNull().MaximumLength(4000);
                 module.RuleFor(m => m.StarterCode).NotNull().MaximumLength(8000);
+                module.RuleFor(m => m.Quiz!).ChildRules(quiz =>
+                {
+                    quiz.RuleFor(q => q.Question).NotNull().MaximumLength(4000);
+                    quiz.RuleFor(q => q.Correct).NotNull().MaximumLength(4000);
+                    quiz.RuleFor(q => q.Incorrect).NotNull().MaximumLength(4000);
+                    quiz.RuleFor(q => q.Prompt).NotNull().MaximumLength(4000);
+                    quiz.RuleFor(q => q.Answer).NotNull().MaximumLength(4000);
+                    quiz.RuleFor(q => q.Hint).NotNull().MaximumLength(4000);
+                });
                 module.RuleFor(m => m.Video).NotNull().MaximumLength(2048).Must(IsOptionalLink);
                 module.RuleFor(m => m.Documentation).NotNull().MaximumLength(2048).Must(IsOptionalLink);
             });

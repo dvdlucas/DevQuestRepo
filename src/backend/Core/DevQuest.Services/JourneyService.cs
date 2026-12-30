@@ -29,11 +29,12 @@ public sealed class JourneyService(
 
         var topics = await courses.GetTopicsAsync(ct);
         var lessons = topics.SelectMany(t => t.Lessons).ToArray();
-        if (moduleId < 0 || moduleId >= lessons.Length || !lessons[moduleId].Options.Contains(choice))
+        var index = Array.FindIndex(lessons, lesson => lesson.Id == moduleId);
+        if (index < 0 || !lessons[index].Options.Contains(choice))
             return Result<JourneyResult>.Fail(Failure.InvalidChoice);
 
         var previous = journey.Passed;
-        var attempt = journey.Submit(lessons, moduleId, choice, answer, day);
+        var attempt = journey.Submit(lessons, index, choice, answer, day);
         if (attempt.Error is Failure rejection) return Result<JourneyResult>.Fail(rejection);
 
         var answers = attempt.Value;

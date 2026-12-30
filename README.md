@@ -26,7 +26,7 @@ A conexão padrão está em [appsettings.json](src/backend/API/DevQuest.API/apps
 
 ## Editor de trilhas
 
-Abra **Trilhas** para criar, ordenar e arquivar rascunhos de dias e módulos. É possível preencher o guia, o exercício, os links, a pergunta de entrevista e o código inicial. A migration `AddPlanDrafts` cria a tabela de rascunhos. O fluxo de estudo continua usando a trilha ativa existente. [Especificação do editor](docs/specs/009-rascunhos.md)
+Abra **Trilhas** para criar, ordenar e arquivar rascunhos de dias e módulos. É possível preencher o guia, o exercício, os links, a pergunta de entrevista e o código inicial. Salve a trilha, preencha o questionário de cada módulo e selecione **Publicar versão salva**. Na lista **Publicadas**, selecione **Estudar** para trocar a trilha ativa. Cada versão tem progresso próprio. Saldo, ofensiva e histórico são compartilhados. Ao iniciar o backend, a migration `PublishStudyPlans` atualiza o catálogo. [Especificação da publicação](docs/specs/010-publicar-trilhas.md). [Especificação do editor](docs/specs/009-rascunhos.md)
 
 ## XP e atualização do banco
 

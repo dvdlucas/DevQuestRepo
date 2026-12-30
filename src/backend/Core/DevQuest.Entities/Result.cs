@@ -11,6 +11,7 @@ public enum Failure
     InvalidChoice,
     EditorUnavailable,
     DraftNotFound,
+    PlanIncomplete,
     PracticeBusy
 }
 

@@ -6,27 +6,51 @@
     <article>
       <small>01　 ESTUDO GUIADO · 20 MIN</small>
       <p>{{ l.guide }}</p>
-      <a [href]="'https://www.youtube.com/watch?v=' + l.video" target="_blank" rel="noopener"
-        ><i symbol="Play"></i> Vídeo em PT-BR</a
-      >　<a [href]="l.doc" target="_blank" rel="noopener"><i symbol="BookOpen"></i> Documentação</a>
+
+      @if (l.video) {
+        <a
+          [href]="
+            l.video.startsWith('http') ? l.video : 'https://www.youtube.com/watch?v=' + l.video
+          "
+          target="_blank"
+          rel="noopener"
+        >
+          <i symbol="Play"></i> Vídeo em PT-BR
+        </a>
+      }
+      @if (l.doc) {
+        <a [href]="l.doc" target="_blank" rel="noopener"><i symbol="BookOpen"></i> Documentação</a>
+      }
       <hr />
       <small>02　 PRÁTICA · 30 MIN</small>
       <p>{{ l.task }}</p>
       @if (drafts.ready()) {
-        @if (selected === 0) {
+        @if (l.id === 0) {
           @defer (on immediate) {
             <app-practice />
           } @placeholder {
             <p>Carregando editor…</p>
           }
         }
-        <app-interview [lesson]="selected" />
+        @if (l.hasCode && l.id !== 0) {
+          <label for="custom-code">Seu código</label>
+          <textarea
+            id="custom-code"
+            rows="10"
+            #code
+            [value]="drafts.code"
+            (input)="drafts.save('code', code.value)"
+            spellcheck="false"
+          ></textarea>
+          <p>{{ drafts.codeStatus() }}</p>
+        }
+        <app-interview [lesson]="l.id" [prompt]="l.interview" />
       } @else {
         <p>Carregando rascunhos…</p>
       }
     </article>
     @if (selected === store.current() && !store.wait()) {
-      <app-assessment [lesson]="l" [id]="selected" />
+      <app-assessment [lesson]="l" [id]="l.id" />
     } @else {
       <article>Material de revisão • módulo já concluído.</article>
     }

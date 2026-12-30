@@ -18,9 +18,10 @@ export class LessonPage {
   drafts = inject(Drafts);
   constructor() {
     if (this.selected >= 0 && this.selected <= this.store.done())
-      void this.drafts.load(this.selected);
+      void this.drafts.load(this.store.lessons()[this.selected].id);
   }
   get selected() {
-    return Number(this.route.snapshot.paramMap.get('id'));
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    return this.store.lessons().findIndex((lesson) => lesson.id === id);
   }
 }

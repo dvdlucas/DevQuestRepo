@@ -6,10 +6,10 @@
       <small
         ><i symbol="Flag"></i
         >{{
-          done === 18
+          done === store.lessons().length
             ? 'REVISÃO DIÁRIA'
-            : 'DIA 0' + ((current - (current % 2)) / 2 + 1) + '   /   09'
-        }}　 •　 MÓDULO {{ (current % 2) + 1 }}</small
+            : 'DIA ' + (store.currentDay() + 1) + ' / ' + store.state()!.topics.length
+        }}　 •　 MÓDULO {{ current - store.dayOffsets()[store.currentDay()] + 1 }}</small
       >
       <h1>{{ wait ? 'Revisão em dia!' : store.lessons()[current].title }}</h1>
       <p>
@@ -18,11 +18,11 @@
         }}
         XP
       </p>
-      <button class="cta" [disabled]="wait" [routerLink]="['/aula', current]">
+      <button class="cta" [disabled]="wait" [routerLink]="['/aula', store.lessons()[current].id]">
         {{
           wait
             ? 'Volte amanhã'
-            : done === 18
+            : done === store.lessons().length
               ? 'Revisar'
               : done
                 ? 'Continuar estudos'

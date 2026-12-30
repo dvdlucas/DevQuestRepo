@@ -1,5 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
+import { StudyStore } from '../../core/study-store';
 import { FormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 
@@ -11,6 +12,16 @@ interface StudyModule {
   documentation: string;
   interview: string;
   starterCode: string;
+  quiz?: Record<QuizField, string>;
+}
+
+type QuizField = 'question' | 'correct' | 'incorrect' | 'prompt' | 'answer' | 'hint';
+
+interface PublishedPlan {
+  id: number;
+  name: string;
+  version: number | null;
+  active: boolean;
 }
 
 interface StudyDay {
@@ -38,6 +49,17 @@ interface PlanDraft {
 })
 export class PlanDrafts {
   private readonly http = inject(HttpClient);
+  private readonly store = inject(StudyStore);
+  private readonly publishedUrl = '/api/v1/published-plans';
+  readonly published = signal<PublishedPlan[]>([]);
+  readonly quizFields: { key: QuizField; label: string }[] = [
+    { key: 'question', label: 'Pergunta de múltipla escolha' },
+    { key: 'correct', label: 'Alternativa correta' },
+    { key: 'incorrect', label: 'Alternativa incorreta' },
+    { key: 'prompt', label: 'Pergunta de resposta curta' },
+    { key: 'answer', label: 'Resposta esperada' },
+    { key: 'hint', label: 'Dica' },
+  ];
   private readonly url = '/api/v1/plan-drafts';
   readonly drafts = signal<PlanDraft[]>([]);
   readonly busy = signal(false);
@@ -52,9 +74,14 @@ export class PlanDrafts {
   }
 
   async load() {
-    await this.request(async () =>
-      this.drafts.set(await firstValueFrom(this.http.get<PlanDraft[]>(this.url))),
-    );
+    await this.request(async () => {
+      const [drafts, published] = await Promise.all([
+        firstValueFrom(this.http.get<PlanDraft[]>(this.url)),
+        firstValueFrom(this.http.get<PublishedPlan[]>(this.publishedUrl)),
+      ]);
+      this.drafts.set(drafts);
+      this.published.set(published);
+    });
   }
 
   open(draft: PlanDraft | null) {
@@ -62,6 +89,42 @@ export class PlanDrafts {
     this.notice.set('');
     this.selected = draft;
     this.content = draft ? structuredClone(draft.content) : { name: '', days: [] };
+  }
+
+  get savedDraft() {
+    return this.selected && JSON.stringify(this.selected.content) === JSON.stringify(this.content);
+  }
+
+  addQuiz(module: StudyModule) {
+    module.quiz = { question: '', correct: '', incorrect: '', prompt: '', answer: '', hint: '' };
+  }
+
+  async publish() {
+    const draft = this.selected;
+    if (!draft || !this.savedDraft) return;
+    await this.request(async () => {
+      const plan = await firstValueFrom(
+        this.http.post<PublishedPlan>(
+          this.publishedUrl + '/' + draft.id + '/' + draft.version,
+          null,
+        ),
+      );
+      this.published.update((items) =>
+        items.some((item) => item.id === plan.id) ? items : [...items, plan],
+      );
+      this.notice.set('Versão publicada. Selecione Estudar para ativar a trilha.');
+    });
+  }
+
+  async activate(plan: PublishedPlan) {
+    await this.request(async () => {
+      await firstValueFrom(this.http.put(this.publishedUrl + '/' + plan.id + '/active', null));
+      await this.store.load();
+      this.published.update((items) =>
+        items.map((item) => ({ ...item, active: item.id === plan.id })),
+      );
+      this.notice.set('Trilha ativa. Abra Minha trilha para estudar.');
+    });
   }
 
   addDay(content: PlanContent) {

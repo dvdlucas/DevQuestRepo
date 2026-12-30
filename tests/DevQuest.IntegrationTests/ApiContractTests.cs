@@ -48,7 +48,8 @@ public class ApiContractTests
         Assert.True(paths.GetProperty("/api/v1/journey").GetProperty("get").GetProperty("responses").TryGetProperty("200", out _));
         Assert.True(paths.GetProperty("/api/v1/plan-drafts").TryGetProperty("post", out _));
         Assert.True(paths.GetProperty("/api/v1/plan-drafts/{id}").TryGetProperty("put", out _));
-        Assert.Equal(10, paths.EnumerateObject().Sum(p => p.Value.EnumerateObject().Count()));
+        Assert.True(paths.GetProperty("/api/v1/published-plans/{id}/active").TryGetProperty("put", out _));
+        Assert.Equal(13, paths.EnumerateObject().Sum(p => p.Value.EnumerateObject().Count()));
         Assert.True(paths.GetProperty("/api/v1/journey/submit").GetProperty("post")
             .GetProperty("responses").TryGetProperty("400", out _));
     }

@@ -43,7 +43,7 @@ public sealed class PracticeService(IDraftRepository drafts) : IPracticeService
     private async Task<Result<DraftState>> LoadAvailableAsync(int moduleId, bool forUpdate, CancellationToken ct)
     {
         var draft = await drafts.LoadAsync(moduleId, forUpdate, ct);
-        if (!draft.ModuleExists || moduleId > draft.User.Passed)
+        if (!draft.ModuleAvailable)
             return Result<DraftState>.Fail(Failure.ModuleLocked);
         return Result<DraftState>.Success(draft);
     }

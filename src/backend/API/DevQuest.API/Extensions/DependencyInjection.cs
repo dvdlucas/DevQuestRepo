@@ -25,6 +25,9 @@ public static class DependencyInjection
             xp.GetValue("DailyPenalty", XpPolicy.Default.DailyPenalty)));
         services.AddDbContext<StudyDb>(options => options.UseSqlServer(connection));
         services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IPublishedPlanRepository, PublishedPlanRepository>();
+        services.AddScoped<IPublishedPlanService, PublishedPlanService>();
+        services.AddScoped<IPublishedPlanApp, PublishedPlanApp>();
         services.AddScoped<IPlanDraftRepository, PlanDraftRepository>();
         services.AddScoped<IPlanDraftService, PlanDraftService>();
         services.AddScoped<IPlanDraftApp, PlanDraftApp>();
