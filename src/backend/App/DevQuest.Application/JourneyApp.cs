@@ -17,25 +17,29 @@ public sealed class JourneyApp(
     public Task<IReadOnlyList<Entry>> HistoryAsync(CancellationToken ct) =>
         service.HistoryAsync(ct);
 
-    public Task<JourneyResponse> GetAsync(CancellationToken ct) =>
+    public Task<Result<JourneyResponse>> GetAsync(CancellationToken ct) =>
         ExecuteAsync(() => service.OpenAsync(ct), ct);
 
-    public async Task<JourneyResponse> SubmitAsync(SubmitLessonRequest request, CancellationToken ct)
+    public async Task<Result<JourneyResponse>> SubmitAsync(SubmitLessonRequest request, CancellationToken ct)
     {
-        await submission.ValidateAndThrowAsync(request, ct);
+        if (!(await submission.ValidateAsync(request, ct)).IsValid)
+            return Result<JourneyResponse>.Fail(Failure.InvalidInput);
+
         return await ExecuteAsync(() => service.SubmitAsync(
             request.Version, request.Id, request.Choice, request.Answer, ct), ct);
     }
 
-    public async Task<JourneyResponse> RedeemAsync(RedeemRewardRequest request, CancellationToken ct)
+    public async Task<Result<JourneyResponse>> RedeemAsync(RedeemRewardRequest request, CancellationToken ct)
     {
-        await redemption.ValidateAndThrowAsync(request, ct);
+        if (!(await redemption.ValidateAsync(request, ct)).IsValid)
+            return Result<JourneyResponse>.Fail(Failure.InvalidInput);
+
         return await ExecuteAsync(() => service.RedeemAsync(request.Version, request.Id, ct), ct);
     }
 
-    private async Task<JourneyResponse> ExecuteAsync(Func<Task<JourneyResult>> action, CancellationToken ct)
+    private async Task<Result<JourneyResponse>> ExecuteAsync(Func<Task<Result<JourneyResult>>> action, CancellationToken ct)
     {
         var result = await unit.ExecuteAsync(action, ct);
-        return JourneyMapper.ToResponse(result.Journey, result.Topics, result.Day, result.Answers);
+        return result.Map(data => JourneyMapper.ToResponse(data.Journey, data.Topics, data.Day, data.Answers));
     }
 }

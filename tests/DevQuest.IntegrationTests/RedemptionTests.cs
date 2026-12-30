@@ -1,3 +1,4 @@
+using DevQuest.Entities;
 using DevQuest.Application;
 using DevQuest.Repository.Context;
 using DevQuest.Repository.Interface;
@@ -44,9 +45,20 @@ public class RedemptionTests
             Assert.Equal(0, (await db.Users.SingleAsync()).Version);
             Assert.Empty(await db.RewardRedemptions.ToListAsync());
 
+            var refused = await new UnitOfWork(db).ExecuteAsync(async () =>
+            {
+                var user = await db.Users.SingleAsync();
+                user.Version = 42;
+                await db.SaveChangesAsync();
+                return Result.Fail(Failure.StaleVersion);
+            }, default);
+            Assert.False(refused.IsSuccess);
+            Assert.Empty(db.ChangeTracker.Entries());
+            Assert.Equal(0, (await db.Users.SingleAsync()).Version);
+
             var successful = CreateApp(new CourseRepository(db));
             var result = await successful.RedeemAsync(new(0, 1), default);
-            Assert.Equal(0, result.Balance);
+            Assert.Equal(0, result.Value.Balance);
             var redemption = await db.RewardRedemptions.SingleAsync();
             var debit = await db.XpTransactions.SingleAsync(x => x.Id == redemption.TransactionId);
             Assert.Equal(-400, debit.Delta);

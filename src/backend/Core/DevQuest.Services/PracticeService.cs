@@ -10,20 +10,23 @@ public sealed class PracticeService(IDraftRepository drafts, TimeProvider clock)
 {
     private static readonly SemaphoreSlim Slots = new(2);
 
-    public async Task<DraftResult> GetDraftAsync(int moduleId, CancellationToken ct)
+    public async Task<Result<DraftResult>> GetDraftAsync(int moduleId, CancellationToken ct)
     {
         var draft = await LoadAvailableAsync(moduleId, forUpdate: false, ct);
-        return new DraftResult(draft.Code?.Text, draft.Interview?.Text, draft.Exercise?.Starter);
+        return draft.Map(data => new DraftResult(data.Code?.Text, data.Interview?.Text, data.Exercise?.Starter));
     }
 
-    public async Task SaveDraftAsync(int moduleId, string? code, string? interview, CancellationToken ct)
+    public async Task<Result> SaveDraftAsync(int moduleId, string? code, string? interview, CancellationToken ct)
     {
-        var draft = await LoadAvailableAsync(moduleId, forUpdate: true, ct);
+        var loaded = await LoadAvailableAsync(moduleId, forUpdate: true, ct);
+        if (loaded.Error is Failure rejection) return Result.Fail(rejection);
+
+        var draft = loaded.Value;
         var now = clock.GetUtcNow();
 
         if (code != null)
         {
-            var exercise = draft.Exercise ?? throw new Rule("Não há editor neste módulo.");
+            if (draft.Exercise is not { } exercise) return Result.Fail(Failure.EditorUnavailable);
             var submission = draft.Code ?? new CodeSubmission { UserId = draft.User.Id, ExerciseId = exercise.Id };
             submission.Text = code;
             submission.Updated = now;
@@ -37,29 +40,29 @@ public sealed class PracticeService(IDraftRepository drafts, TimeProvider clock)
             answer.Updated = now;
             if (draft.Interview == null) drafts.AddInterview(answer);
         }
+        return Result.Success();
     }
 
-    private async Task<DraftState> LoadAvailableAsync(int moduleId, bool forUpdate, CancellationToken ct)
+    private async Task<Result<DraftState>> LoadAvailableAsync(int moduleId, bool forUpdate, CancellationToken ct)
     {
         var draft = await drafts.LoadAsync(moduleId, forUpdate, ct);
         if (!draft.ModuleExists || moduleId > draft.User.Passed)
-            throw new Rule("Módulo indisponível.");
-        return draft;
+            return Result<DraftState>.Fail(Failure.ModuleLocked);
+        return Result<DraftState>.Success(draft);
     }
 
-    public async Task<Review> EvaluateAsync(string mode, string code, CancellationToken ct)
+    public async Task<Result<Review>> EvaluateAsync(string mode, string code, CancellationToken ct)
     {
-        if (!await Slots.WaitAsync(0, ct)) throw new PracticeBusyException();
+        if (!await Slots.WaitAsync(0, ct)) return Result<Review>.Fail(Failure.PracticeBusy);
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(8));
         try
         {
-            return mode == "review"
+            var review = mode == "review"
                 ? SolidReview.Analyze(code, timeout.Token)
                 : new Review([], PracticeCompiler.Compile(code, timeout.Token));
+            return Result<Review>.Success(review);
         }
         finally { Slots.Release(); }
     }
 }
-
-public sealed class PracticeBusyException : Exception;

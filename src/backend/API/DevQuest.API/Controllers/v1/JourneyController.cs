@@ -1,3 +1,4 @@
+using DevQuest.API.Extensions;
 using DevQuest.API.Middlewares;
 using DevQuest.API.Model.Request;
 using DevQuest.API.Model.Response;
@@ -15,7 +16,8 @@ public sealed class JourneyController(IJourneyApp app) : ControllerBase
 {
     [HttpGet, HttpGet("/api")]
     [ProducesResponseType(typeof(JourneyResponse), StatusCodes.Status200OK)]
-    public Task<JourneyResponse> Get(CancellationToken ct) => app.GetAsync(ct);
+    public async Task<ActionResult<JourneyResponse>> Get(CancellationToken ct) =>
+        this.Respond(await app.GetAsync(ct));
 
     [HttpGet("history"), HttpGet("/api/history")]
     [ProducesResponseType(typeof(IReadOnlyList<Entry>), StatusCodes.Status200OK)]
@@ -23,9 +25,11 @@ public sealed class JourneyController(IJourneyApp app) : ControllerBase
 
     [HttpPost("submit"), HttpPost("/api/submit")]
     [ProducesResponseType(typeof(JourneyResponse), StatusCodes.Status200OK)]
-    public Task<JourneyResponse> Submit([FromBody] SubmitLessonRequest request, CancellationToken ct) => app.SubmitAsync(request, ct);
+    public async Task<ActionResult<JourneyResponse>> Submit([FromBody] SubmitLessonRequest request, CancellationToken ct) =>
+        this.Respond(await app.SubmitAsync(request, ct));
 
     [HttpPost("redeem"), HttpPost("/api/buy")]
     [ProducesResponseType(typeof(JourneyResponse), StatusCodes.Status200OK)]
-    public Task<JourneyResponse> Redeem([FromBody] RedeemRewardRequest request, CancellationToken ct) => app.RedeemAsync(request, ct);
+    public async Task<ActionResult<JourneyResponse>> Redeem([FromBody] RedeemRewardRequest request, CancellationToken ct) =>
+        this.Respond(await app.RedeemAsync(request, ct));
 }

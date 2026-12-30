@@ -35,3 +35,7 @@ O projeto API.Model define Request e Response. App/Interface contém os contrato
 | POST /api/v1/practice/solid/compile | Compilar em memória sem executar |
 
 As rotas antigas continuam disponíveis. O Angular usa os endpoints versionados. Para mudar o catálogo inicial, veja [a decisão de migração](../decisions/002-relational.md).
+
+## Recusas de negócio
+
+Siga [um resgate no depurador](../decisions/005-result.md). O domínio informa o motivo da recusa, a UnitOfWork confirma apenas operações bem-sucedidas e a API traduz o motivo para HTTP. Uma resposta errada no questionário é uma tentativa válida e fica registrada sem conceder XP.

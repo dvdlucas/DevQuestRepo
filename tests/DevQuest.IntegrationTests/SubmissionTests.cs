@@ -35,12 +35,13 @@ public class SubmissionTests
                 var service = new JourneyService(new JourneyRepository(context), new CourseRepository(context), TimeProvider.System);
                 var app = new JourneyApp(new UnitOfWork(context), service, new SubmitLessonValidator(), new RedeemRewardValidator());
                 var request = new SubmitLessonRequest(0, 0, lesson.Options[0], answer);
-                try
+                var response = await app.SubmitAsync(request, default);
+                if (!response.IsSuccess)
                 {
-                    var response = await app.SubmitAsync(request, default);
-                    return response.Result!.All(x => x);
+                    Assert.Equal(Failure.StaleVersion, response.Error);
+                    return false;
                 }
-                catch (Rule) { return false; }
+                return response.Value.Result!.All(x => x);
             }
 
             Assert.False(await Submit("resposta errada"));
@@ -55,22 +56,23 @@ public class SubmissionTests
                 new UnitOfWork(context), new SaveDraftValidator(), new AnalyzeCodeValidator());
 
             var app = Practice(db);
-            await Assert.ThrowsAsync<Rule>(() => app.GetDraftAsync(2, default));
-            await Assert.ThrowsAsync<Rule>(() => app.SaveDraftAsync(2, new(null, "blocked"), default));
-            await Assert.ThrowsAsync<Rule>(() => app.SaveDraftAsync(1, new("no editor", null), default));
+            Assert.Equal(Failure.ModuleLocked, (await app.GetDraftAsync(2, default)).Error);
+            Assert.Equal(Failure.ModuleLocked, (await app.SaveDraftAsync(2, new(null, "blocked"), default)).Error);
+            Assert.Equal(Failure.EditorUnavailable, (await app.SaveDraftAsync(1, new("no editor", null), default)).Error);
             await app.SaveDraftAsync(0, new("class C {}", "SRP"), default);
             await app.SaveDraftAsync(0, new(null, "OCP"), default);
             await using var fresh = new StudyDb(options);
             var saved = await Practice(fresh).GetDraftAsync(0, default);
-            Assert.Equal("class C {}", saved.Code);
-            Assert.Equal("OCP", saved.Interview);
+            Assert.Equal("class C {}", saved.Value.Code);
+            Assert.Equal("OCP", saved.Value.Interview);
             Assert.Single(await fresh.InterviewAnswers.ToListAsync());
 
             var journeyApp = new JourneyApp(new UnitOfWork(fresh),
                 new JourneyService(new JourneyRepository(fresh), new CourseRepository(fresh), TimeProvider.System),
                 new SubmitLessonValidator(), new RedeemRewardValidator());
             var current = await journeyApp.GetAsync(default);
-            await Assert.ThrowsAsync<Rule>(() => journeyApp.RedeemAsync(new(current.Version, 1), default));
+            var rejected = await journeyApp.RedeemAsync(new(current.Value.Version, 1), default);
+            Assert.Equal(Failure.InsufficientBalance, rejected.Error);
             Assert.Empty(await fresh.RewardRedemptions.ToListAsync());
             Assert.Equal(100, await fresh.XpTransactions.SumAsync(x => x.Delta));
         }

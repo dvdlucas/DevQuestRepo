@@ -1,3 +1,4 @@
+using DevQuest.API.Extensions;
 using DevQuest.API.Middlewares;
 using DevQuest.API.Model.Request;
 using DevQuest.API.Model.Response;
@@ -21,18 +22,18 @@ public sealed class PracticeController(IPracticeApp app) : ControllerBase
     public async Task<ActionResult<Review>> Evaluate(string mode, [FromBody] AnalyzeCodeRequest request, CancellationToken ct)
     {
         if (mode is not ("review" or "compile")) return NotFound();
-        return await app.EvaluateAsync(mode, request, ct);
+        return this.Respond(await app.EvaluateAsync(mode, request, ct));
     }
 
     [HttpGet("drafts/{id:int}")]
     [ProducesResponseType(typeof(DraftResponse), StatusCodes.Status200OK)]
-    public Task<DraftResponse> GetDraft(int id, CancellationToken ct) => app.GetDraftAsync(id, ct);
+    public async Task<ActionResult<DraftResponse>> GetDraft(int id, CancellationToken ct) =>
+        this.Respond(await app.GetDraftAsync(id, ct));
 
     [HttpPut("drafts/{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> SaveDraft(int id, [FromBody] SaveDraftRequest request, CancellationToken ct)
     {
-        await app.SaveDraftAsync(id, request, ct);
-        return NoContent();
+        return this.Respond(await app.SaveDraftAsync(id, request, ct));
     }
 }

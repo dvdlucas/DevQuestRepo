@@ -37,7 +37,7 @@ A Sprint 01 começa pela [especificação 006](specs/006-fase-1-api.md). As dema
 | Auditoria | Definir CreatedAt e UpdatedAt em UTC nas entidades editáveis. Preservar o dia local da ofensiva. Não inventar datas históricas desconhecidas. |
 | Regressão | Cobrir validação, concorrência, atualização parcial de rascunhos, rollback e compatibilidade das rotas. |
 
-**Ordem interna** · Primeiro configuração, documentação e diagnóstico. Depois migrar uma recusa de negócio por vez para Result, começando pelo resgate. Preparar a política de XP e a auditoria com testes e migration revisada antes da tela administrativa da Sprint 03. [Decisão técnica da primeira entrega](decisions/004-api-operacao.md).
+**Ordem interna** · Primeiro configuração, documentação e diagnóstico. A segunda entrega implementou Result para as recusas da jornada e das práticas. Preparar a política de XP e a auditoria com testes e migration revisada antes da tela administrativa da Sprint 03. [Decisão técnica da primeira entrega](decisions/004-api-operacao.md).
 
 ### Progresso da Sprint 01
 
@@ -46,7 +46,7 @@ A Sprint 01 começa pela [especificação 006](specs/006-fase-1-api.md). As dema
 - [x] Logs estruturados no console com Serilog.
 - [x] Formato comum para erros de validação, conflitos e falhas internas.
 - [x] Seis testes de contrato, incluindo os ambientes Development e Production. A primeira entrega passou nos 40 testes do backend, com 23 unitários, 8 de arquitetura e 9 de integração.
-- [ ] Result Pattern para recusas esperadas, começando pelo saldo insuficiente.
+- [x] [Result Pattern para recusas esperadas](decisions/005-result.md), com rollback e compatibilidade HTTP. A [especificação 007](specs/007-result.md) foi validada com 24 testes unitários, 8 de arquitetura e 9 de integração.
 - [ ] Política configurável de XP com valores exibidos no Angular.
 - [ ] Auditoria temporal e migration para os registros editáveis.
 

@@ -63,7 +63,7 @@ Para os testes em outro servidor, configure DEVQUEST_TEST_SQL com uma conexão e
 
 ## Organização
 
-Abra [a solução](src/backend/DevQuest.sln) e siga [uma resposta do controller ao banco](docs/architecture/README.md). Veja os [critérios de migração](docs/specs/004-relacional.md).
+Abra [a solução](src/backend/DevQuest.sln) e siga [uma resposta do controller ao banco](docs/architecture/README.md). Acompanhe [um resgate com saldo insuficiente](docs/decisions/005-result.md). Veja os [critérios de migração](docs/specs/004-relacional.md).
 
 | Diretório | Responsabilidade |
 | --- | --- |

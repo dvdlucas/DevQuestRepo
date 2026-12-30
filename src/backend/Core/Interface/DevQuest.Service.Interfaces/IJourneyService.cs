@@ -4,9 +4,9 @@ namespace DevQuest.Service.Interfaces;
 
 public interface IJourneyService
 {
-    Task<JourneyResult> OpenAsync(CancellationToken ct);
-    Task<JourneyResult> SubmitAsync(int version, int moduleId, string choice, string answer, CancellationToken ct);
-    Task<JourneyResult> RedeemAsync(int version, int rewardId, CancellationToken ct);
+    Task<Result<JourneyResult>> OpenAsync(CancellationToken ct);
+    Task<Result<JourneyResult>> SubmitAsync(int version, int moduleId, string choice, string answer, CancellationToken ct);
+    Task<Result<JourneyResult>> RedeemAsync(int version, int rewardId, CancellationToken ct);
     Task<IReadOnlyList<Entry>> HistoryAsync(CancellationToken ct);
 }
 

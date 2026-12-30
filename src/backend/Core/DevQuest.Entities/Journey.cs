@@ -1,4 +1,3 @@
-
 namespace DevQuest.Entities;
 
 public sealed class Journey
@@ -21,10 +20,8 @@ public sealed class Journey
     public DateOnly? Checked { get; private set; }
     public int Balance => Entries.Sum(e => e.Delta);
 
-    public void RequireVersion(int expected)
-    {
-        if (expected != Version) throw new Rule("Dados alterados. Atualize e tente novamente.");
-    }
+    public Result CheckVersion(int expected) =>
+        expected == Version ? Result.Success() : Result.Fail(Failure.StaleVersion);
 
     public int Today(DateOnly day) => Entries.Count(e => e.Day == day && e.Delta > 0);
     public bool Rest(DateOnly day) => Entries.Any(e => e.Day == day && e.Label == Shop[0].Name);
@@ -41,19 +38,21 @@ public sealed class Journey
         Checked = today;
         Version++;
     }
-    public void Buy(int id, DateOnly day)
+    public Result Buy(int id, DateOnly day)
     {
-        if (id < 0 || id >= Shop.Count) throw new Rule("Prêmio inválido.");
+        if (id < 0 || id >= Shop.Count) return Result.Fail(Failure.RewardNotFound);
         var item = Shop[id];
-        if (id == 0 && (Today(day) > 0 || Rest(day))) throw new Rule("Folga disponível apenas antes de estudar e uma vez por dia.");
-        if (Balance < item.Price) throw new Rule("Saldo insuficiente.");
+        if (id == 0 && (Today(day) > 0 || Rest(day))) return Result.Fail(Failure.RestUnavailable);
+        if (Balance < item.Price) return Result.Fail(Failure.InsufficientBalance);
         entries.Add(new(day, item.Name, -item.Price));
         Version++;
+        return Result.Success();
     }
-    public bool[] Submit(Lesson[] course, int index, string choice, string answer, DateOnly day)
+
+    public Result<bool[]> Submit(Lesson[] course, int index, string choice, string answer, DateOnly day)
     {
         if (index != Passed % course.Length || (Passed >= course.Length && Today(day) > 0))
-            throw new Rule("Módulo indisponível. Confira a trilha.");
+            return Result<bool[]>.Fail(Failure.ModuleLocked);
         var lesson = course[index];
         bool[] result = [choice == lesson.Options[0], lesson.Answers.Any(a => string.Equals(a, answer.Trim(), StringComparison.OrdinalIgnoreCase))];
         if (result.All(x => x))
@@ -64,6 +63,6 @@ public sealed class Journey
             Passed++;
             Version++;
         }
-        return result;
+        return Result<bool[]>.Success(result);
     }
 }

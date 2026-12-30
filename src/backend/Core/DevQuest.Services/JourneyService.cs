@@ -12,27 +12,31 @@ public sealed class JourneyService(
     public Task<IReadOnlyList<Entry>> HistoryAsync(CancellationToken ct) =>
         journeys.HistoryAsync(ct);
 
-    public async Task<JourneyResult> OpenAsync(CancellationToken ct)
+    public async Task<Result<JourneyResult>> OpenAsync(CancellationToken ct)
     {
         var (state, day) = await StartDayAsync(ct);
         var topics = await courses.GetTopicsAsync(ct);
-        return new JourneyResult(state.Journey, topics, day);
+        return Result<JourneyResult>.Success(new JourneyResult(state.Journey, topics, day));
     }
 
-    public async Task<JourneyResult> SubmitAsync(
+    public async Task<Result<JourneyResult>> SubmitAsync(
         int version, int moduleId, string choice, string answer, CancellationToken ct)
     {
         var (state, day) = await StartDayAsync(ct);
         var journey = state.Journey;
-        journey.RequireVersion(version);
+        if (journey.CheckVersion(version).Error is Failure conflict)
+            return Result<JourneyResult>.Fail(conflict);
 
         var topics = await courses.GetTopicsAsync(ct);
         var lessons = topics.SelectMany(t => t.Lessons).ToArray();
         if (moduleId < 0 || moduleId >= lessons.Length || !lessons[moduleId].Options.Contains(choice))
-            throw new Rule("Módulo ou alternativa inválida.");
+            return Result<JourneyResult>.Fail(Failure.InvalidChoice);
 
         var previous = journey.Passed;
-        var answers = journey.Submit(lessons, moduleId, choice, answer, day);
+        var attempt = journey.Submit(lessons, moduleId, choice, answer, day);
+        if (attempt.Error is Failure rejection) return Result<JourneyResult>.Fail(rejection);
+
+        var answers = attempt.Value;
         journeys.AddAttempt(new Attempt
         {
             UserId = state.User.Id,
@@ -55,15 +59,17 @@ public sealed class JourneyService(
             UpdateProgress(state);
         }
 
-        return new JourneyResult(journey, topics, day, answers);
+        return Result<JourneyResult>.Success(new JourneyResult(journey, topics, day, answers));
     }
 
-    public async Task<JourneyResult> RedeemAsync(int version, int rewardId, CancellationToken ct)
+    public async Task<Result<JourneyResult>> RedeemAsync(int version, int rewardId, CancellationToken ct)
     {
         var (state, day) = await StartDayAsync(ct);
         var journey = state.Journey;
-        journey.RequireVersion(version);
-        journey.Buy(rewardId, day);
+        if (journey.CheckVersion(version).Error is Failure conflict)
+            return Result<JourneyResult>.Fail(conflict);
+        var purchase = journey.Buy(rewardId, day);
+        if (purchase.Error is Failure rejection) return Result<JourneyResult>.Fail(rejection);
 
         UpdateProgress(state);
         var redemption = new Redemption { UserId = state.User.Id, RewardId = rewardId };
@@ -71,7 +77,7 @@ public sealed class JourneyService(
         await journeys.AddRedemptionAsync(redemption, debit, ct);
 
         var topics = await courses.GetTopicsAsync(ct);
-        return new JourneyResult(journey, topics, day);
+        return Result<JourneyResult>.Success(new JourneyResult(journey, topics, day));
     }
 
     private async Task<(JourneyState State, DateOnly Day)> StartDayAsync(CancellationToken ct)

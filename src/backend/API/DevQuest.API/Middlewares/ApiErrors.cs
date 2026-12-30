@@ -1,6 +1,3 @@
-using DevQuest.Entities;
-using DevQuest.Services;
-using FluentValidation;
 using Microsoft.AspNetCore.Diagnostics;
 
 namespace DevQuest.API.Middlewares;
@@ -17,10 +14,7 @@ public sealed class ApiErrors(ILogger<ApiErrors> logger) : IExceptionHandler
     {
         var (status, code, message) = exception switch
         {
-            PracticeBusyException => (429, "practice_busy", "Tente novamente em alguns segundos."),
             OperationCanceledException => (408, "timeout", "Tempo esgotado."),
-            Rule rule => (409, "business_rule", rule.Message),
-            ValidationException => (400, "validation_error", "Confira os campos e os limites de tamanho."),
             BadHttpRequestException bad => (bad.StatusCode, "invalid_request", "Requisição inválida."),
             _ => (500, "internal_error", "Não foi possível concluir a operação.")
         };
